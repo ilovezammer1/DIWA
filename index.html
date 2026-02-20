@@ -1,0 +1,3692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DIWA Aneurysm Detection — Medical UI</title>
+
+  <!-- Nunito -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" />
+
+  <style>
+    :root{
+      /* Brand */
+      --navy:#0b2340;
+      --mid:#13507a;
+      --accent:#4aa8ff;
+      --muted:#4f6275;
+
+      /* Surfaces */
+      --card: rgba(255,255,255,0.92);
+      --shadow: 0 10px 26px rgba(0,0,0,0.22);
+      --radius: 14px;
+      --radius-lg: 18px;
+
+      /* States */
+      --ok:#2b9e5b;
+      --warn:#e6a100;
+      --danger:#e14b4b;
+
+      /* Emphasis colors */
+      --warnBg: rgba(255, 244, 220, 0.98);
+      --warnBorder: rgba(230, 161, 0, 0.45);
+      --warnText: #6b4c00;
+
+      --dangerBg: rgba(255, 235, 238, 0.98);
+      --dangerBorder: rgba(225, 75, 75, 0.52);
+      --dangerText: #7a1111;
+
+      --infoBg: rgba(230,240,255,0.82);
+      --infoBorder: rgba(19,80,122,0.22);
+      --infoText: #0b2340;
+
+      /* Header button colors */
+      --btn1a:#2c7be5; --btn1b:#4aa8ff;
+      --btn2a:#13507a; --btn2b:#0b2340;
+      --btn3a:#7b5cff; --btn3b:#4aa8ff;
+      --btn4a:#16a085; --btn4b:#2ecc71;
+    }
+
+    /* Light mode */
+    body.light{
+      color:#0f2030;
+      background-attachment: fixed;
+    }
+    body.light::before{
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(74,168,255,0.14), transparent 60%),
+        radial-gradient(900px 600px at 90% 30%, rgba(19,80,122,0.12), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.72));
+    }
+    body.light header.header{
+      background: rgba(255,255,255,0.72);
+      border-bottom: 1px solid rgba(11,35,64,0.10);
+    }
+    body.light footer{
+      background: rgba(255,255,255,0.72);
+      border-top: 1px solid rgba(11,35,64,0.10);
+      color: rgba(11,35,64,0.92);
+    }
+    body.light .chip{
+      color: rgba(11,35,64,0.88);
+      background: rgba(255,255,255,0.65);
+      border: 1px solid rgba(11,35,64,0.12);
+    }
+
+    *{ box-sizing:border-box; }
+    html{ font-size:18px; }
+
+    body{
+      margin:0;
+      font-family:"Nunito",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:#fff;
+      background-image:url("https://png.pngtree.com/background/20250522/original/pngtree-neuron-cell-microscopic-view-showing-complex-neural-network-structure-for-science-picture-image_16567319.jpg");
+      background-size:cover;
+      background-position:center;
+      background-attachment:fixed;
+      min-height:100vh;
+      position:relative;
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(74,168,255,0.18), transparent 60%),
+        radial-gradient(900px 600px at 90% 30%, rgba(19,80,122,0.22), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,0.62), rgba(0,0,0,0.72));
+      pointer-events:none;
+      z-index:0;
+    }
+
+    :focus-visible{
+      outline: 4px solid rgba(74,168,255,0.7);
+      outline-offset: 3px;
+      border-radius: 12px;
+    }
+
+    /* HEADER */
+    header.header{
+      position:sticky;
+      top:0;
+      z-index:1500;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+      padding:12px 18px;
+      background: rgba(10,20,35,0.55);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .brand{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      min-width:240px;
+      flex:0 0 auto;
+    }
+
+    .logo{
+      width:56px;
+      height:56px;
+      border-radius:14px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      flex:0 0 auto;
+      padding:6px;
+    }
+    .logo img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      filter:none;
+    }
+
+    .title{
+      font-size:1.12rem;
+      font-weight:900;
+      line-height:1.15;
+      letter-spacing:0.2px;
+    }
+
+    .subtitle{
+      font-size:0.83rem;
+      opacity:0.95;
+      margin-top:4px;
+      line-height:1.3;
+    }
+
+    .header-chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      flex:1;
+      padding-top:2px;
+      min-width:220px;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 11px;
+      border-radius:999px;
+      font-size:0.75rem;
+      font-weight:900;
+      letter-spacing:0.05em;
+      color:#eaf3ff;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(10px);
+      white-space:nowrap;
+    }
+    .chip svg{ width:16px; height:16px; stroke: currentColor; }
+
+    /* Header controls organized as 2 rows x 2 columns */
+    .header-controls{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      align-items:stretch;
+      justify-items:stretch;
+      flex:0 0 auto;
+      min-width: 320px;
+      max-width: 360px;
+    }
+
+    .btn-ghost{
+      width:100%;
+      padding:11px 12px;
+      border-radius:12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      color:#fff;
+      font-weight:900;
+      font-size:0.9rem;
+      cursor:pointer;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+      backdrop-filter: blur(10px);
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      text-align:center;
+      line-height:1.15;
+      background: rgba(255,255,255,0.10);
+    }
+
+    .btn-ghost:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.25);
+      filter: brightness(1.02);
+    }
+
+    /* Colored header buttons */
+    .btn-help{ background: linear-gradient(135deg, var(--btn1a), var(--btn1b)); border-color: rgba(167,211,255,0.55); }
+    .btn-terms{ background: linear-gradient(135deg, var(--btn2a), var(--btn2b)); border-color: rgba(255,255,255,0.18); }
+    .btn-theme{ background: linear-gradient(135deg, var(--btn3a), var(--btn3b)); border-color: rgba(215,200,255,0.55); }
+    .btn-captions{ background: linear-gradient(135deg, var(--btn4a), var(--btn4b)); border-color: rgba(210,255,235,0.55); }
+
+    .btn-ghost svg{ width:18px; height:18px; stroke: currentColor; }
+
+    /* Captions dropdown (compact + clean) */
+    .captions-wrap{
+      position:relative;
+      width:100%;
+    }
+    .captions-panel{
+      position:absolute;
+      right:0;
+      top: calc(100% + 8px);
+      width: 240px;
+      background: rgba(255,255,255,0.96);
+      color:#0f2030;
+      border-radius:14px;
+      border: 1px solid rgba(11,35,64,0.12);
+      box-shadow: 0 16px 28px rgba(0,0,0,0.28);
+      padding:12px;
+      display:none;
+      z-index: 2600;
+    }
+    body.light .captions-panel{ background: rgba(255,255,255,0.98); }
+    .captions-panel h4{
+      margin:0 0 10px;
+      color: var(--navy);
+      font-weight:900;
+      font-size:0.95rem;
+      letter-spacing:0.03em;
+    }
+    .captions-panel label{
+      display:block;
+      font-size:0.75rem;
+      font-weight:900;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      color: rgba(11,35,64,0.72);
+      margin-bottom:6px;
+    }
+    .captions-panel select{
+      width:100%;
+      padding:10px 10px;
+      border-radius:12px;
+      border: 1px solid rgba(11,35,64,0.16);
+      background: rgba(255,255,255,0.96);
+      font-weight:900;
+      outline:none;
+      cursor:pointer;
+    }
+    .captions-panel .mini-note{
+      margin-top:10px;
+      font-size:0.9rem;
+      line-height:1.55;
+      font-weight:800;
+      color: rgba(11,35,64,0.78);
+    }
+
+    /* LAYOUT */
+    .layout{
+      position:relative;
+      z-index:1;
+      display:flex;
+      gap:18px;
+      max-width:1320px;
+      margin:14px auto 90px;
+      padding:16px;
+    }
+
+    /* LEFT NAV */
+    .left-nav{
+      width:250px;
+      padding:12px;
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.16);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+      position:sticky;
+      top:88px;
+      align-self:flex-start;
+      max-height: calc(100vh - 108px);
+      overflow:auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.25) transparent;
+    }
+    body.light .left-nav{
+      background: rgba(255,255,255,0.66);
+      border: 1px solid rgba(11,35,64,0.12);
+    }
+
+    .nav-section-label{
+      font-size:0.72rem;
+      letter-spacing:0.16em;
+      text-transform:uppercase;
+      opacity:0.90;
+      margin-bottom:10px;
+      padding-left:6px;
+      color: rgba(255,255,255,0.95);
+      font-weight:900;
+    }
+    body.light .nav-section-label{ color: rgba(11,35,64,0.75); }
+
+    .nav-list{
+      display:flex;
+      flex-direction:column;
+      gap:9px;
+    }
+
+    .nav-btn{
+      width:100%;
+      padding:13px 12px;
+      border-radius:14px;
+      border: 1px solid rgba(11,35,64,0.10);
+      color:#ffffff;
+      font-size:0.92rem;
+      font-weight:900;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+      background-image: linear-gradient(135deg, rgba(12,49,90,0.96), rgba(24,87,151,0.96));
+    }
+    body.light .nav-btn{ color:#fff; }
+
+    .nav-btn .icon{
+      width:30px;
+      height:30px;
+      border-radius:12px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+      flex:0 0 auto;
+    }
+
+    .nav-btn svg{
+      width:18px;
+      height:18px;
+      stroke: currentColor;
+      opacity:0.98;
+    }
+
+    .nav-btn:hover{
+      background-image: linear-gradient(135deg, rgba(24,87,151,1), rgba(44,118,190,1));
+      border-color: rgba(135,196,255,0.85);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.22);
+    }
+
+    .nav-btn.active{
+      background-image: linear-gradient(135deg, rgba(38,116,204,1), rgba(91,169,255,1));
+      border-left:4px solid #a7d3ff;
+      border-color: rgba(167,211,255,0.90);
+      box-shadow: 0 12px 20px rgba(0,0,0,0.24);
+    }
+
+    .nav-divider{
+      height:1px;
+      background: rgba(255,255,255,0.14);
+      margin:10px 0;
+    }
+    body.light .nav-divider{ background: rgba(11,35,64,0.12); }
+
+    .nav-btn.logout-btn{
+      background-image: linear-gradient(135deg, rgba(120,8,24,0.95), rgba(168,34,49,0.95));
+      border: 1px solid rgba(255,120,120,0.50);
+      color:#ffe5e5;
+    }
+
+    .nav-btn.logout-btn:hover{
+      background-image: linear-gradient(135deg, rgba(168,34,49,1), rgba(199,60,72,1));
+      border-color: rgba(255,160,160,0.65);
+    }
+
+    /* MAIN CONTENT CARD */
+    .main-card{
+      flex:1;
+      padding:26px 26px 30px;
+      border-radius: var(--radius-lg);
+      background: var(--card);
+      color:#0f2030;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(11,35,64,0.08);
+      position:relative;
+      overflow:hidden;
+      min-width: 0;
+    }
+
+    .main-card::before{
+      content:"";
+      position:absolute;
+      inset:-80px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(19,80,122,0.06), transparent 55%),
+        radial-gradient(circle at 80% 40%, rgba(74,168,255,0.06), transparent 55%),
+        radial-gradient(circle at 40% 85%, rgba(11,35,64,0.05), transparent 60%);
+      pointer-events:none;
+    }
+    .main-card > *{ position:relative; z-index:1; }
+
+    .page-header{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      margin-bottom:14px;
+    }
+
+    .card-title{
+      font-size:1.45rem;
+      font-weight:900;
+      color: var(--navy);
+      letter-spacing:0.2px;
+      line-height:1.15;
+    }
+
+    .card-sub{
+      color: var(--muted);
+      font-size:1rem;
+      line-height:1.6;
+      font-weight:800;
+    }
+
+    .tab-content{ display:none; }
+    .tab-content.active{ display:block; }
+
+    /* HOME */
+    .home-top{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-top:10px;
+      margin-bottom:12px;
+    }
+
+    .home-kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-size:0.8rem;
+      font-weight:900;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      color: rgba(11,35,64,0.70);
+    }
+
+    .home-kicker .dot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background: rgba(43,158,91,0.85);
+      box-shadow: 0 0 0 5px rgba(43,158,91,0.12);
+      display:inline-block;
+    }
+
+    .welcome-row{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:10px;
+      padding-bottom:10px;
+      border-bottom: 1px solid rgba(11,35,64,0.10);
+    }
+
+    #welcome-user{
+      margin:0;
+      font-size:1.25rem;
+      font-weight:900;
+      color: var(--navy);
+      line-height:1.2;
+    }
+
+    #welcome-datetime{
+      margin:0;
+      font-size:0.95rem;
+      color: rgba(79,98,117,0.95);
+      font-weight:900;
+      line-height:1.25;
+    }
+
+    .info-card{
+      margin-top:16px;
+      padding:14px 16px;
+      border-radius:14px;
+      border: 1px solid var(--infoBorder);
+      background: var(--infoBg);
+      color: var(--infoText);
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      line-height:1.7;
+      max-width:860px;
+      font-size:1rem;
+      font-weight:800;
+    }
+
+    .info-card svg{
+      width:22px;
+      height:22px;
+      stroke: var(--mid);
+      flex:0 0 auto;
+      margin-top:4px;
+    }
+
+    .actions-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .primary-btn{
+      padding:14px 16px;
+      border-radius:14px;
+      border:none;
+      font-size:1rem;
+      color:white;
+      background: linear-gradient(90deg, var(--mid), var(--accent));
+      font-weight:900;
+      cursor:pointer;
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    }
+
+    .primary-btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(0,0,0,0.18);
+      filter: brightness(1.02);
+    }
+
+    .secondary-btn{
+      padding:14px 16px;
+      border-radius:14px;
+      border: 1px solid rgba(11,35,64,0.14);
+      background: rgba(255,255,255,0.70);
+      color: var(--navy);
+      font-weight:900;
+      font-size:1rem;
+      cursor:pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    .secondary-btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 12px 20px rgba(0,0,0,0.12);
+      background: rgba(255,255,255,0.82);
+    }
+/* PDF report button (blue accent, professional) */
+.pdf-btn{
+  border: 1px solid rgba(74,168,255,0.45);
+  background: linear-gradient(90deg, rgba(230,240,255,0.95), rgba(255,255,255,0.92));
+  color: var(--navy);
+}
+.pdf-btn:hover{
+  border-color: rgba(74,168,255,0.75);
+  box-shadow: 0 12px 22px rgba(0,0,0,0.12);
+}
+
+    /* Upload section */
+    .section-title{
+      margin:18px 0 10px;
+      font-size:1.1rem;
+      font-weight:900;
+      color: var(--navy);
+      line-height:1.2;
+    }
+
+    .upload-area{
+      margin-top:12px;
+      padding:18px;
+      border-radius:16px;
+      background: rgba(255,255,255,0.74);
+      border: 1px solid rgba(11,35,64,0.10);
+      display:flex;
+      gap:16px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+    }
+
+    .upload-visual{
+      width:360px;
+      height:240px;
+      border-radius:16px;
+      background: rgba(240,246,255,0.97);
+      border: 1px solid rgba(19,80,122,0.14);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      position:relative;
+    }
+
+    #preview-img{
+      display:none;
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      border-radius:12px;
+    }
+
+    #preview-placeholder{
+      color: var(--muted);
+      font-size:0.95rem;
+      font-weight:900;
+      text-align:center;
+      padding:0 16px;
+      line-height:1.6;
+    }
+
+    .hint{
+      font-size:0.95rem;
+      color: rgba(11,35,64,0.80);
+      background: rgba(230,240,255,0.60);
+      border: 1px solid rgba(19,80,122,0.12);
+      padding:12px 14px;
+      border-radius:14px;
+      max-width:420px;
+      line-height:1.6;
+      font-weight:800;
+    }
+
+    .input-row{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      min-width:320px;
+      max-width:460px;
+      flex: 1;
+    }
+
+    .file-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .file-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:14px 16px;
+      border-radius:14px;
+      border:none;
+      font-size:1rem;
+      color:white;
+      background: linear-gradient(90deg, var(--mid), var(--accent));
+      font-weight:900;
+      cursor:pointer;
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+      user-select:none;
+    }
+    .file-btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(0,0,0,0.18);
+      filter: brightness(1.02);
+    }
+    .file-btn svg{ width:18px; height:18px; stroke: currentColor; }
+    .file-input-hidden{
+      position:absolute;
+      left:-9999px;
+      width:1px;
+      height:1px;
+      opacity:0;
+      pointer-events:none;
+    }
+
+    .mini-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border: 1px solid rgba(19,80,122,0.14);
+      background: rgba(230,240,255,0.70);
+      color: var(--navy);
+      font-weight:900;
+      font-size:0.85rem;
+      line-height:1.2;
+    }
+
+    /* Results */
+    #result-box{
+      margin-top:14px;
+      display:none;
+      border-radius:16px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(11,35,64,0.10);
+      padding:16px;
+      font-size:1rem;
+      line-height:1.65;
+      font-weight:800;
+    }
+
+    .result-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      flex-wrap:wrap;
+      padding-bottom:10px;
+      border-bottom: 1px solid rgba(11,35,64,0.10);
+      margin-bottom:10px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      font-weight:900;
+      font-size:0.85rem;
+      border: 1px solid rgba(11,35,64,0.12);
+      background: rgba(230,240,255,0.70);
+      color: var(--navy);
+    }
+
+    .badge.ok{ border-color: rgba(43,158,91,0.30); background: rgba(43,158,91,0.10); color: #0f5a2f; }
+    .badge.warn{ border-color: rgba(230,161,0,0.45); background: rgba(230,161,0,0.14); color: #6b4c00; }
+    .badge.danger{ border-color: rgba(225,75,75,0.45); background: rgba(225,75,75,0.14); color: #7a1111; }
+
+    .result-prob{
+      font-size:1.45rem;
+      font-weight:900;
+      color: var(--navy);
+      letter-spacing:0.2px;
+      margin:0;
+      line-height:1.2;
+    }
+
+    .result-msg{
+      margin:10px 0 0;
+      color: rgba(11,35,64,0.86);
+      font-weight:800;
+      line-height:1.75;
+    }
+
+    .guide-section{
+      margin-top:14px;
+      padding:16px 16px;
+      background: rgba(243,248,255,0.95);
+      border-radius:16px;
+      border: 1px solid rgba(19,80,122,0.14);
+    }
+
+    .guide-heading{
+      margin:0 0 10px;
+      font-size:1.05rem;
+      font-weight:900;
+      color: var(--mid);
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+    }
+
+    .steps{
+      margin:0;
+      padding:0;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      list-style:none;
+    }
+
+    .step-item{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      padding:12px 12px;
+      border-radius:14px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(11,35,64,0.10);
+    }
+
+    .step-num{
+      width:34px;
+      height:34px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: rgba(19,80,122,0.10);
+      border: 1px solid rgba(19,80,122,0.16);
+      color: var(--mid);
+      font-weight:900;
+      flex:0 0 auto;
+    }
+
+    .step-text{
+      color: var(--navy);
+      font-size:1rem;
+      line-height:1.65;
+      font-weight:800;
+    }
+
+    .step-text strong{
+      display:block;
+      font-weight:900;
+      margin-bottom:2px;
+    }
+
+    .important-reminder{
+      margin-top:12px;
+      padding:12px 12px;
+      border-radius:14px;
+      background: var(--dangerBg);
+      border: 1px solid var(--dangerBorder);
+      color: var(--dangerText);
+      font-size:1rem;
+      font-weight:900;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      line-height:1.6;
+    }
+
+    /* HISTORY */
+    .history-wrap{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin-top:10px;
+    }
+
+    .history-toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:12px 12px;
+      border-radius:14px;
+      background: rgba(230,240,255,0.65);
+      border: 1px solid rgba(19,80,122,0.14);
+    }
+
+    .history-toolbar .left{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+
+    .search{
+      padding:12px 12px;
+      border-radius:14px;
+      border: 1px solid rgba(11,35,64,0.14);
+      background: rgba(255,255,255,0.92);
+      font-weight:800;
+      min-width:260px;
+    }
+
+    .history-list{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .history-item{
+      border-radius:16px;
+      background: rgba(255,255,255,0.86);
+      border: 1px solid rgba(11,35,64,0.10);
+      padding:12px 12px;
+      overflow:hidden;
+    }
+
+    /* Folder blocks (grouped by date) */
+    .folder{
+      border-radius:16px;
+      background: rgba(255,255,255,0.90);
+      border: 1px solid rgba(11,35,64,0.12);
+      overflow:hidden;
+    }
+    .folder-summary{
+      width:100%;
+      border:none;
+      background: rgba(230,240,255,0.55);
+      padding:12px 12px;
+      cursor:pointer;
+      text-align:left;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .folder-left{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+      flex:1;
+    }
+    .folder-title{
+      margin:0;
+      color: var(--navy);
+      font-weight:900;
+      font-size:1.05rem;
+      line-height:1.2;
+    }
+    .folder-sub{
+      margin:0;
+      color: rgba(79,98,117,0.95);
+      font-weight:900;
+      font-size:0.9rem;
+      line-height:1.2;
+    }
+    .folder-right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      flex:0 0 auto;
+    }
+    .folder-body{
+      display:none;
+      padding:12px 12px;
+      border-top: 1px solid rgba(11,35,64,0.10);
+      background: rgba(255,255,255,0.86);
+    }
+    .folder.open .folder-body{ display:block; }
+    .folder .chev{ transition: transform .15s ease; }
+    .folder.open .chev{ transform: rotate(180deg); }
+
+    /* Collapsible record */
+    .history-summary{
+      width:100%;
+      border:none;
+      background:transparent;
+      padding:0;
+      cursor:pointer;
+      text-align:left;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .history-summary-left{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+      flex:1;
+    }
+
+    .history-file{
+      font-weight:900;
+      color: var(--navy);
+      font-size:1.02rem;
+      line-height:1.25;
+      margin:0;
+      word-break:break-word;
+    }
+
+    .history-meta{
+      margin:0;
+      font-weight:900;
+      font-size:0.9rem;
+      color: rgba(79,98,117,0.95);
+      line-height:1.25;
+    }
+
+    .history-summary-right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      flex:0 0 auto;
+    }
+
+    .chev{
+      width:34px;
+      height:34px;
+      border-radius:12px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border: 1px solid rgba(11,35,64,0.12);
+      background: rgba(230,240,255,0.70);
+      color: var(--navy);
+      transition: transform .15s ease;
+      flex:0 0 auto;
+    }
+    .chev svg{ width:18px; height:18px; stroke: currentColor; }
+
+    .history-item.open .chev{ transform: rotate(180deg); }
+
+    .history-details{
+      display:none;
+      padding-top:12px;
+      margin-top:12px;
+      border-top: 1px solid rgba(11,35,64,0.10);
+      color: rgba(11,35,64,0.86);
+      font-weight:800;
+      line-height:1.75;
+    }
+    .history-item.open .history-details{ display:block; }
+
+    .edit-grid{
+      display:grid;
+      grid-template-columns: 140px 1fr;
+      gap:10px 12px;
+      align-items:center;
+      margin-top:10px;
+      padding:12px;
+      border-radius:14px;
+      background: rgba(230,240,255,0.55);
+      border: 1px solid rgba(19,80,122,0.14);
+    }
+
+    .edit-grid label{
+      font-size:0.8rem;
+      font-weight:900;
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+      color: rgba(11,35,64,0.78);
+    }
+
+    .edit-grid input{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border: 1px solid rgba(11,35,64,0.16);
+      background: rgba(255,255,255,0.95);
+      font-weight:800;
+      font-size:1rem;
+      outline:none;
+    }
+
+    .edit-grid input:focus{
+      border-color: rgba(74,168,255,0.65);
+      box-shadow: 0 0 0 4px rgba(74,168,255,0.14);
+    }
+
+    /* FOOTER */
+    footer{
+      position:fixed;
+      bottom:0;
+      width:100%;
+      z-index:1400;
+      text-align:center;
+      padding:12px 12px;
+      background: rgba(10,20,35,0.55);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255,255,255,0.10);
+      color: rgba(234,243,255,0.95);
+      font-size:0.8rem;
+      font-weight:700;
+    }
+
+    footer button{
+      background:none;
+      border:none;
+      color:inherit;
+      font-weight:900;
+      cursor:pointer;
+      text-decoration:underline;
+      padding:0 6px;
+      font-size:0.85rem;
+    }
+
+    /* MODALS */
+    #auth-modal{
+      position:fixed;
+      inset:0;
+      background:
+        linear-gradient(120deg, rgba(0,0,0,0.75), rgba(0,0,20,0.78)),
+        url("https://png.pngtree.com/background/20250522/original/pngtree-neuron-cell-microscopic-view-showing-complex-neural-network-structure-for-science-picture-image_16567319.jpg");
+      background-size:cover;
+      background-position:center;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      z-index:2000;
+      padding: 18px;
+    }
+
+    #auth-modal > div{
+      width:420px;
+      max-width:92vw;
+      max-height: 92vh;
+      overflow:auto;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid rgba(11,35,64,0.12);
+      padding:22px 22px;
+      border-radius:18px;
+      color:#0f2030;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+      backdrop-filter: blur(10px);
+      text-align:left;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #auth-title{
+      margin:0 0 8px;
+      color: var(--navy);
+      font-size:1.25rem;
+      font-weight:900;
+      line-height:1.2;
+    }
+
+    .auth-note{
+      margin:0 0 14px;
+      color: rgba(79,98,117,0.95);
+      font-size:1rem;
+      line-height:1.6;
+      font-weight:800;
+    }
+
+    #auth-form{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    #auth-form label{
+      font-size:0.8rem;
+      font-weight:900;
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+      color: rgba(11,35,64,0.78);
+    }
+
+    #auth-form input[type="email"],
+    #auth-form input[type="password"],
+    #auth-form input[type="text"]{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border: 1px solid rgba(11,35,64,0.16);
+      font-size:1rem;
+      outline:none;
+    }
+
+    #auth-form input:focus{
+      border-color: rgba(74,168,255,0.65);
+      box-shadow: 0 0 0 4px rgba(74,168,255,0.14);
+    }
+
+    .terms-row{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      font-size:0.95rem;
+      line-height:1.55;
+      color: rgba(11,35,64,0.88);
+      margin-top:2px;
+      font-weight:800;
+    }
+
+    .terms-row input[type="checkbox"]{ margin-top:5px; transform: scale(1.15); }
+
+    .terms-row button{
+      background:none;
+      border:none;
+      color: var(--accent);
+      cursor:pointer;
+      font-weight:900;
+      padding:0;
+      font-size:0.95rem;
+      text-decoration:underline;
+    }
+
+    .auth-toggle-text{
+      margin-top:12px;
+      font-size:0.95rem;
+      color: rgba(11,35,64,0.78);
+      font-weight:900;
+    }
+
+    .auth-toggle-text button{
+      background:none;
+      border:none;
+      color: var(--accent);
+      cursor:pointer;
+      font-weight:900;
+      padding:0;
+      font-size:0.95rem;
+      text-decoration:underline;
+    }
+
+    .auth-status{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border: 1px solid rgba(11,35,64,0.10);
+      background: rgba(230,240,255,0.68);
+      color: rgba(11,35,64,0.88);
+      font-weight:900;
+      line-height: 1.55;
+      display:none;
+    }
+
+    .auth-status.error{
+      border-color: rgba(225,75,75,0.35);
+      background: var(--dangerBg);
+      color: var(--dangerText);
+    }
+
+    #terms-modal, #loading-modal, #intro-modal, #warning-modal, #logout-modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:2100;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(10px);
+      padding: 18px;
+    }
+
+    #terms-modal > div{
+      background:#fff;
+      color:#0f2030;
+      border-radius:18px;
+      padding:18px 18px;
+      width:560px;
+      max-width:92vw;
+      max-height:82vh;
+      overflow:hidden;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+      border: 1px solid rgba(11,35,64,0.10);
+      font-size:1rem;
+      line-height:1.65;
+      font-weight:800;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+
+    #warning-modal > div,
+    #logout-modal > div{
+      background:#fff;
+      color:#0f2030;
+      border-radius:18px;
+      padding:18px 18px;
+      width:560px;
+      max-width:92vw;
+      max-height:82vh;
+      overflow:hidden;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+      border: 1px solid rgba(11,35,64,0.10);
+      font-size:1rem;
+      line-height:1.65;
+      font-weight:800;
+    }
+
+    #loading-modal{
+      z-index:2200;
+      color:#fff;
+    }
+
+    .loading-box{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+      padding:18px;
+      border-radius:16px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.16);
+      backdrop-filter: blur(10px);
+      font-weight:900;
+      text-align:center;
+      max-width:92vw;
+    }
+
+    .spinner{
+      width:44px;
+      height:44px;
+      border-radius:50%;
+      border: 4px solid rgba(255,255,255,0.20);
+      border-top-color: rgba(255,255,255,0.90);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+
+    #intro-modal{
+      z-index:2300;
+      color:#0f2030;
+    }
+
+    #intro-modal > div{
+      width:640px;
+      max-width:92vw;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid rgba(11,35,64,0.10);
+      border-radius:18px;
+      padding:18px 18px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+      font-size:1rem;
+      line-height:1.7;
+      font-weight:800;
+      max-height:82vh;
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* TERMS STYLES */
+    #terms-modal .tc-wrap{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      height:100%;
+      min-height:0;
+      flex:1;
+    }
+
+    #terms-modal .tc-topbar{
+      background:#fff;
+      padding:0 0 10px;
+      border-bottom: 1px solid rgba(11,35,64,0.10);
+      flex:0 0 auto;
+    }
+
+    #terms-modal .tc-scroll{
+      overflow:auto;
+      max-height:none;
+      flex:1 1 auto;
+      min-height:0;
+      padding-right: 10px;
+      padding-left: 2px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #terms-modal .tc-title{
+      margin:0;
+      font-size:1.35rem;
+      font-weight:900;
+      color: var(--navy);
+      letter-spacing:0.2px;
+      line-height:1.2;
+    }
+
+    #terms-modal .tc-sub{
+      margin:8px 0 0;
+      color: rgba(79,98,117,0.92);
+      font-weight:800;
+      line-height:1.6;
+      font-size:0.98rem;
+    }
+
+    #terms-modal .tc-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    #terms-modal .tc-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(230,240,255,0.75);
+      border: 1px solid rgba(19,80,122,0.14);
+      color: var(--navy);
+      font-weight:900;
+      font-size:0.82rem;
+      letter-spacing:0.02em;
+    }
+
+    #terms-modal .tc-divider{
+      height:1px;
+      background: rgba(11,35,64,0.10);
+      margin:10px 0 12px;
+    }
+
+    #terms-modal .tc-section{
+      padding: 6px 0 4px;
+    }
+
+    #terms-modal .tc-section h3{
+      margin:16px 0 8px;
+      font-size:1.05rem;
+      font-weight:900;
+      color: var(--mid);
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+    }
+
+    #terms-modal .tc-section p{
+      margin:0 0 12px;
+      color: rgba(11,35,64,0.86);
+      font-weight:800;
+      line-height:1.75;
+    }
+
+    #terms-modal .tc-section ul{
+      margin: 0 0 12px 20px;
+      padding-left: 14px;
+      color: rgba(11,35,64,0.86);
+      font-weight:800;
+      line-height:1.75;
+    }
+
+    #terms-modal .tc-actions{
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+      padding-top:10px;
+      border-top: 1px solid rgba(11,35,64,0.10);
+      margin-top:6px;
+      flex:0 0 auto;
+      background:#fff;
+    }
+
+    #terms-modal .btn-primary{
+      padding:12px 14px;
+      border-radius:14px;
+      border:none;
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      background: linear-gradient(90deg, var(--mid), var(--accent));
+    }
+
+    #terms-modal .btn-secondary{
+      padding:12px 14px;
+      border-radius:14px;
+      border: 1px solid rgba(11,35,64,0.14);
+      background: rgba(255,255,255,0.80);
+      color: var(--navy);
+      font-weight:900;
+      cursor:pointer;
+    }
+
+    #logout-modal h2{
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    #logout-modal p{
+      margin: 0;
+      color: rgba(11,35,64,0.78);
+      font-weight: 800;
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .modal-actions{
+      margin-top: 14px;
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    @media (max-width: 1020px){
+      header.header{ flex-wrap:wrap; }
+      .header-controls{
+        min-width: 0;
+        width: 100%;
+        max-width: 520px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .header-chips{ justify-content:flex-start; width:100%; }
+      .layout{ flex-direction:column; }
+      .left-nav{ width:100%; position:static; max-height:none; overflow:visible; }
+      .upload-visual{ width:100%; max-width:520px; }
+      .input-row{ max-width:100%; }
+      .search{ width:100%; min-width:unset; }
+      .edit-grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="logo" aria-label="DIWA Logo">
+        <img alt="DIWA" src="data:image/svg+xml;utf8,
+          <svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'>
+            <defs>
+              <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+                <stop offset='0' stop-color='%234aa8ff'/>
+                <stop offset='1' stop-color='%2313507a'/>
+              </linearGradient>
+            </defs>
+            <rect x='10' y='10' width='100' height='100' rx='22' fill='rgba(255,255,255,0.08)' stroke='rgba(255,255,255,0.2)'/>
+            <path d='M60 28c-14 0-26 10-26 24 0 8 4 15 10 19v10c0 3 2 5 5 5h22c3 0 5-2 5-5V71c6-4 10-11 10-19 0-14-12-24-26-24z'
+              fill='url(%23g)' opacity='0.95'/>
+            <circle cx='46' cy='55' r='4' fill='white' opacity='0.95'/>
+            <circle cx='74' cy='55' r='4' fill='white' opacity='0.95'/>
+            <path d='M44 78h32' stroke='white' stroke-width='5' stroke-linecap='round' opacity='0.95'/>
+          </svg>
+        " />
+      </div>
+      <div>
+        <div class="title" data-i18n="app_title">DIWA Aneurysm Detection</div>
+        <div class="subtitle" data-i18n="app_subtitle">AI-assisted screening • Student Research Tool (QCSHS)</div>
+      </div>
+    </div>
+
+    <div class="header-chips" aria-label="Status chips">
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v4l3 3" stroke-width="2" stroke-linecap="round"/><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-width="2"/></svg>
+        <span data-i18n="chip_demo">Demo Mode</span>
+      </span>
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v6c0 5-3.5 8.5-8 8.5S4 18 4 13V7l8-4Z" stroke-width="2"/></svg>
+        <span data-i18n="chip_privacy">Privacy-first Reminder</span>
+      </span>
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h6l2-3 3 7 2-4h3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="chip_supervision">Clinical Supervision Recommended</span>
+      </span>
+    </div>
+
+    <div class="header-controls" aria-label="Header actions">
+      <button class="btn-ghost btn-help" type="button" onclick="openIntro()">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10Z" stroke-width="2"/><path d="M12 10v7" stroke-width="2" stroke-linecap="round"/><path d="M12 7h.01" stroke-width="4" stroke-linecap="round"/></svg>
+        <span data-i18n="btn_how">How it works</span>
+      </button>
+
+      <button class="btn-ghost btn-terms" type="button" onclick="openTerms()">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h6" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="btn_terms">Terms</span>
+      </button>
+
+      <button class="btn-ghost btn-theme" type="button" onclick="toggleTheme()" id="theme-btn">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v2" stroke-width="2" stroke-linecap="round"/><path d="M12 19v2" stroke-width="2" stroke-linecap="round"/><path d="M4.22 4.22 5.64 5.64" stroke-width="2" stroke-linecap="round"/><path d="M18.36 18.36 19.78 19.78" stroke-width="2" stroke-linecap="round"/><path d="M3 12h2" stroke-width="2" stroke-linecap="round"/><path d="M19 12h2" stroke-width="2" stroke-linecap="round"/><path d="M4.22 19.78 5.64 18.36" stroke-width="2" stroke-linecap="round"/><path d="M18.36 5.64 19.78 4.22" stroke-width="2" stroke-linecap="round"/><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" stroke-width="2"/></svg>
+        <span id="theme-label" data-i18n="btn_light">Light mode</span>
+      </button>
+
+      <div class="captions-wrap">
+        <button class="btn-ghost btn-captions" type="button" onclick="toggleCaptionsPanel()" aria-haspopup="true" aria-expanded="false" id="captions-btn">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke-width="2"/><path d="M7 10h4M7 14h6" stroke-width="2" stroke-linecap="round"/></svg>
+          <span data-i18n="btn_captions">Captions</span>
+        </button>
+
+        <div class="captions-panel" id="captions-panel" role="dialog" aria-label="Captions / Language">
+          <h4 data-i18n="cap_title">Captions</h4>
+          <label for="lang-select" data-i18n="cap_lang_label">Language</label>
+          <select id="lang-select" onchange="setLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="fil">Filipino</option>
+          </select>
+          <div class="mini-note" data-i18n="cap_note">
+            This changes the UI text language for easier reading.
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT NAV -->
+    <aside class="left-nav" aria-label="Navigation">
+      <div class="nav-section-label" data-i18n="nav_label">Navigation</div>
+      <div class="nav-list">
+        <button class="nav-btn active" type="button" data-tab="home">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5 12 4l8 6.5V20a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 20v-9.5Z" stroke-width="2"/><path d="M9 21v-7h6v7" stroke-width="2"/></svg>
+          </span>
+          <span data-i18n="nav_home">Home</span>
+        </button>
+
+        <button class="nav-btn" type="button" data-tab="detect">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h10M4 17h16" stroke-width="2" stroke-linecap="round"/><path d="M17 12l2 2 4-4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(-2 2)"/></svg>
+          </span>
+          <span data-i18n="nav_upload">Upload & Detect</span>
+        </button>
+
+        <button class="nav-btn" type="button" data-tab="history">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 1 0 3-6.7" stroke-width="2"/><path d="M3 4v5h5" stroke-width="2" stroke-linecap="round"/><path d="M12 7v6l4 2" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span data-i18n="nav_history">History</span>
+        </button>
+
+        <button class="nav-btn" type="button" data-tab="about">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10Z" stroke-width="2"/><path d="M12 10v7" stroke-width="2" stroke-linecap="round"/><path d="M12 7h.01" stroke-width="4" stroke-linecap="round"/></svg>
+          </span>
+          <span data-i18n="nav_about">About</span>
+        </button>
+
+        <button class="nav-btn" type="button" data-tab="contact">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 6.5 12 12l8-5.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 7v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span data-i18n="nav_contact">Contact Us</span>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <button class="nav-btn logout-btn" type="button" onclick="openLogout()">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M10 17l5-5-5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 12H3" stroke-width="2" stroke-linecap="round"/><path d="M21 3v18" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span data-i18n="nav_logout">Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-card">
+      <!-- HOME TAB -->
+      <section class="tab-content active" id="tab-home">
+        <div class="page-header">
+          <div class="card-title" data-i18n="home_title">Dashboard</div>
+          <div class="card-sub" data-i18n="home_sub">
+            Welcome to DIWA — an AI-assisted screening tool developed by students of Quezon City Science High School (QCSHS).
+          </div>
+        </div>
+
+        <div class="home-top">
+          <div class="home-kicker"><span class="dot"></span> <span data-i18n="home_ready">Ready for analysis</span></div>
+          <div class="welcome-row">
+            <p id="welcome-user"><span data-i18n="hello">Hello</span>, <span id="user-name">User</span>.</p>
+            <p id="welcome-datetime">—</p>
+          </div>
+
+          <div class="info-card">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10Z" stroke-width="2"/><path d="M12 10v7" stroke-width="2" stroke-linecap="round"/><path d="M12 7h.01" stroke-width="4" stroke-linecap="round"/></svg>
+            <div>
+              <strong data-i18n="reminder">Reminder:</strong>
+              <span data-i18n="reminder_text">
+                DIWA outputs are probabilistic estimates and must be independently verified by qualified professionals using appropriate clinical workflows and confirmatory imaging.
+              </span>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button class="primary-btn" type="button" onclick="goTab('detect')" data-i18n="btn_start">Start a new detection</button>
+            <button class="secondary-btn" type="button" onclick="openTerms()" data-i18n="btn_view_terms">View Terms & Conditions</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETECT TAB -->
+      <section class="tab-content" id="tab-detect">
+        <div class="page-header">
+          <div class="card-title" data-i18n="detect_title">Upload & Detect</div>
+          <div class="card-sub" data-i18n="detect_sub">Upload an imaging file to generate a probability estimate and a short guidance message.</div>
+        </div>
+
+        <div class="section-title" data-i18n="upload_title">Upload</div>
+        <div class="upload-area">
+          <div class="upload-visual" aria-label="Preview">
+            <img id="preview-img" alt="Preview"/>
+            <div id="preview-placeholder" data-i18n="preview_placeholder">
+              Upload preview will appear here (supported: PNG/JPG for demo).<br/>
+              For medical formats (DICOM/NIfTI), preview may be unavailable in this offline demo.
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="file-row">
+              <label class="file-btn" for="file-input">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span data-i18n="choose_file">Choose file</span>
+              </label>
+              <input id="file-input" class="file-input-hidden" type="file" accept=".png,.jpg,.jpeg,.dcm,.nii,.nii.gz" />
+            </div>
+
+            <div class="mini-row">
+              <span class="pill" id="file-pill" data-i18n="no_file">No file selected</span>
+              <span class="pill" id="user-pill">Signed in: —</span>
+            </div>
+
+            <div class="hint">
+              <strong data-i18n="privacy_tip">Privacy tip:</strong>
+              <span data-i18n="privacy_text">
+                Upload only data you are authorized to use. Avoid unnecessary personal identifiers.
+                If your DICOM contains identifiers in headers, de-identify before upload unless your system explicitly supports automated de-identification.
+              </span>
+            </div>
+
+            <div class="actions-row">
+              <button class="primary-btn" type="button" onclick="runDetection()" data-i18n="btn_run">Run AI Screening</button>
+              <button class="secondary-btn" type="button" onclick="openWarning()" data-i18n="btn_before">Before you upload</button>
+            </div>
+
+            <div id="result-box" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-heading" data-i18n="clear_steps">Clear Steps</div>
+          <ul class="steps">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text"><strong data-i18n="step1_title">Select a file</strong> <span data-i18n="step1_text">Choose an authorized scan file (de-identified if required by policy).</span></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text"><strong data-i18n="step2_title">Run screening</strong> <span data-i18n="step2_text">DIWA generates a probability estimate and short guidance text.</span></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text"><strong data-i18n="step3_title">Verify properly</strong> <span data-i18n="step3_text">A qualified clinician should interpret results with confirmatory methods and standard workflows.</span></div>
+            </li>
+          </ul>
+
+          <div class="important-reminder">
+            <div></div>
+            <div>
+              <strong data-i18n="not_emergency">Not for emergencies.</strong>
+              <span data-i18n="not_emergency_text">If you suspect rupture or urgent symptoms, seek immediate medical care.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY TAB -->
+      <section class="tab-content" id="tab-history">
+        <div class="page-header">
+          <div class="card-title" data-i18n="history_title">History</div>
+          <div class="card-sub" data-i18n="history_sub">
+            Your saved screening results (local demo storage). Results are grouped into date folders. Click a folder or record to view details.
+          </div>
+        </div>
+
+        <div class="history-wrap">
+          <div class="history-toolbar">
+            <div class="left">
+              <input class="search" id="history-search" type="text" placeholder="Search by filename or message..." oninput="renderHistory()" />
+              <span class="pill" id="history-count">0 records</span>
+            </div>
+            <div class="right">
+              <button class="secondary-btn" type="button" onclick="clearHistory()" data-i18n="btn_clear_history">Clear History</button>
+            </div>
+          </div>
+
+          <div class="history-list" id="history-list"></div>
+        </div>
+      </section>
+
+      <!-- ABOUT TAB -->
+      <section class="tab-content" id="tab-about">
+        <div class="page-header">
+          <div class="card-title" data-i18n="about_title">About DIWA</div>
+          <div class="card-sub" data-i18n="about_sub">Deep-learning Integrated Workflow Architecture for Automated Aneurysm Detection (Student Research, QCSHS).</div>
+        </div>
+
+        <div class="info-card">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 22a10 10 0 1 0-10-10 10 10 0 0 0 10 10Z" stroke-width="2"/><path d="M12 10v7" stroke-width="2" stroke-linecap="round"/><path d="M12 7h.01" stroke-width="4" stroke-linecap="round"/></svg>
+          <div data-i18n="about_body">
+            DIWA is a student-developed AI-assisted screening tool that provides a probability estimate and short guidance text.
+            It is intended for educational and research use and may be used as decision support under appropriate professional supervision.
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-heading" data-i18n="key_principles">Key Principles</div>
+          <ul class="steps">
+            <li class="step-item">
+              <div class="step-num">A</div>
+              <div class="step-text"><strong data-i18n="kp1_title">Safety-first</strong> <span data-i18n="kp1_text">Not a substitute for clinical judgment; not for emergency use.</span></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">B</div>
+              <div class="step-text"><strong data-i18n="kp2_title">Privacy-aware</strong> <span data-i18n="kp2_text">Use authorized and appropriately de-identified data where required.</span></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">C</div>
+              <div class="step-text"><strong data-i18n="kp3_title">Transparency</strong> <span data-i18n="kp3_text">Results are probabilistic and depend on image quality and protocol.</span></div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CONTACT TAB -->
+      <section class="tab-content" id="tab-contact">
+        <div class="page-header">
+          <div class="card-title" data-i18n="contact_title">Contact Us</div>
+          <div class="card-sub" data-i18n="contact_sub">Details to be followed.</div>
+        </div>
+
+        <div class="info-card" style="max-width:920px;">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 6.5 12 12l8-5.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 7v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div data-i18n="contact_body">
+            <strong>Contact details:</strong> To be provided by the DIWA Research Team.
+            This section is reserved for official communication channels (e.g., school email, adviser contact, and research coordinators).
+          </div>
+        </div>
+
+        <div class="guide-section" style="max-width:920px;">
+          <div class="guide-heading" data-i18n="planned_info">Planned information</div>
+          <ul class="steps">
+            <li class="step-item"><div class="step-num">1</div><div class="step-text"><strong data-i18n="pi1_title">Official email</strong> <span data-i18n="pi1_text">(QCSHS / research group email) — to be followed.</span></div></li>
+            <li class="step-item"><div class="step-num">2</div><div class="step-text"><strong data-i18n="pi2_title">Adviser / supervisor</strong> <span data-i18n="pi2_text">contact routing — to be followed.</span></div></li>
+            <li class="step-item"><div class="step-num">3</div><div class="step-text"><strong data-i18n="pi3_title">Data/privacy inquiries</strong> <span data-i18n="pi3_text">instructions — to be followed.</span></div></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    © <span id="year"></span> <span data-i18n="footer_team">DIWA Research Team (QCSHS)</span> •
+    <button type="button" onclick="openTerms()" data-i18n="btn_terms">Terms</button> •
+    <button type="button" onclick="openIntro()" data-i18n="btn_how">How it works</button>
+  </footer>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div>
+      <h2 id="auth-title" data-i18n="auth_title">Sign in to DIWA</h2>
+      <p class="auth-note" data-i18n="auth_note">
+        This is a student research interface. Please sign in to access upload, detection, and history.
+      </p>
+
+      <form id="auth-form">
+        <div id="name-block">
+          <label for="auth-name" data-i18n="auth_name">Name</label>
+          <input id="auth-name" type="text" placeholder="Juan D. Dela Cruz" autocomplete="name" />
+        </div>
+
+        <label for="auth-email" data-i18n="auth_email">Email</label>
+        <input id="auth-email" type="email" placeholder="name@example.com" autocomplete="email" required />
+
+        <label for="auth-pass" data-i18n="auth_pass">Password</label>
+        <input id="auth-pass" type="password" placeholder="••••••••" autocomplete="current-password" required />
+
+        <div class="terms-row">
+          <input id="agree-terms" type="checkbox" required />
+          <div>
+            <span data-i18n="auth_agree">I agree to the</span>
+            <button type="button" onclick="openTerms()" data-i18n="btn_terms_conditions">Terms & Conditions</button>.
+            <div style="opacity:0.9;margin-top:6px;" data-i18n="auth_required">
+              (Required to continue)
+            </div>
+          </div>
+        </div>
+
+        <button id="auth-submit" class="primary-btn" type="submit" style="width:100%;margin-top:6px;" data-i18n="auth_continue">Continue</button>
+
+        <!-- Google Sign-In -->
+        <div style="margin-top:12px;">
+          <div style="height:1px;background:rgba(11,35,64,0.12);margin:12px 0;"></div>
+          <button id="googleSignInBtn" type="button" data-i18n="auth_google_btn">Sign in with Google</button>
+          <p id="status" style="margin:10px 0 0;font-weight:900;color:rgba(11,35,64,0.78);" data-i18n="auth_google_status">
+            Not signed in
+          </p>
+        </div>
+
+        <div id="auth-status" class="auth-status" aria-live="polite"></div>
+      </form>
+
+      <div class="auth-toggle-text">
+        <span id="auth-mode-text" data-i18n="auth_no_account">No account yet?</span>
+        <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" data-i18n="auth_create_one">Create one</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMS MODAL -->
+  <div id="terms-modal" role="dialog" aria-modal="true" aria-labelledby="tcTitle">
+    <div>
+      <div class="tc-wrap">
+        <div class="tc-topbar">
+          <h2 class="tc-title" id="tcTitle" data-i18n="tc_title">DIWA Terms and Conditions</h2>
+          <p class="tc-sub" data-i18n="tc_sub">
+            Please read the sections below carefully. Scroll through the full Terms, then click <strong>I Agree</strong> to continue using DIWA.
+          </p>
+
+          <div class="tc-meta">
+            <span class="tc-pill"><span data-i18n="tc_eff">Effective Date:</span> <span style="font-weight:900;">[Month Day, Year]</span></span>
+            <span class="tc-pill"><span data-i18n="tc_upd">Last Updated:</span> <span style="font-weight:900;">[Month Day, Year]</span></span>
+            <span class="tc-pill"><span data-i18n="tc_ver">Version:</span> <span style="font-weight:900;">[1.0]</span></span>
+            <span class="tc-pill" data-i18n="tc_op">Operator: DIWA Research Team, Quezon City Science High School (QCSHS)</span>
+          </div>
+        </div>
+
+        <div class="tc-scroll" id="tc-scroll">
+          <div class="tc-divider"></div>
+
+          <!-- TERMS CONTENT (kept as-is) -->
+          <div class="tc-section" id="terms-content">
+            <h3>1) About DIWA and Intended Use</h3>
+            <p><strong>1.1 Purpose.</strong> DIWA is a website created to assist with identifying the possibility of aneurysm using a trained AI model. DIWA provides:</p>
+            <ul>
+              <li>a percentage/probability estimate, and</li>
+              <li>a short message describing how results may be interpreted and possible next steps.</li>
+            </ul>
+            <p><strong>1.2 Intended Users.</strong> DIWA is intended to be utilized by authorized personnel for decision support and educational/research purposes, subject to these Terms.</p>
+            <p><strong>1.3 Not a Medical Device / Not a Diagnostic Service.</strong> Unless you have formal regulatory authorization (which must be stated here), DIWA is provided as an educational and research tool and is not a substitute for clinical judgment, radiology interpretation, or licensed medical advice.</p>
+            <p><strong>1.4 Emergency Disclaimer.</strong> DIWA is not for emergency use.</p>
+
+            <h3>2) Educational / Research Use Statement</h3>
+            <p><strong>2.1 Educational Purposes Only.</strong> DIWA is provided for educational and research purposes and may be used to support learning, screening research workflows, and clinical decision support only under appropriate supervision.</p>
+            <p><strong>2.2 Clinical Responsibility.</strong> Any medical decision remains the sole responsibility of a qualified clinician. Users must independently verify outputs using appropriate clinical procedures, standards of care, and confirmatory diagnostics.</p>
+
+            <h3>3) Eligibility and Authorized Use</h3>
+            <p><strong>3.1 Authorized Use.</strong> You represent that you are an authorized user and that you will use DIWA consistent with applicable laws, facility policies, and standards.</p>
+            <p><strong>3.2 Age Requirement.</strong> Users must be at least <strong>[18]</strong> years old (or the age of legal majority in their jurisdiction) unless use is supervised by a parent/guardian and authorized under school/institution policy.</p>
+
+            <h3>4) Account Registration</h3>
+            <p><strong>4.1 Account Requirement.</strong> An account may be required to access features such as saving results, viewing history, and managing uploads. <em>[Update this line to match your actual system.]</em></p>
+            <p><strong>4.2 Accuracy and Security.</strong> You agree to provide accurate information and keep your credentials confidential. You are responsible for all activity under your account.</p>
+            <p><strong>4.3 Suspension/Termination.</strong> We may suspend or terminate accounts for violations of these Terms or for security reasons.</p>
+
+            <h3>5) Acceptable Use</h3>
+            <p>You agree to use DIWA lawfully and responsibly. You must not:</p>
+            <ul>
+              <li>attempt to gain unauthorized access to DIWA or related systems;</li>
+              <li>reverse engineer, decompile, or attempt to extract the model, source code, or proprietary logic (except where legally permitted);</li>
+              <li>upload malware, harmful code, or attempt to disrupt service availability;</li>
+              <li>use DIWA to violate privacy rights, confidentiality obligations, or any law;</li>
+              <li>submit content you do not have permission to use; or</li>
+              <li>use DIWA outputs as the sole basis for diagnosis, treatment, triage, or emergency decisions.</li>
+            </ul>
+
+            <h3>6) Uploads, Patient Data, and User Responsibilities</h3>
+            <p><strong>6.1 Your Content.</strong> DIWA may allow uploading of medical images and related data (“User Content”). You retain ownership of your User Content.</p>
+            <p><strong>6.2 Permission and Consent.</strong> You represent and warrant that you have all necessary rights, permissions, and consents to upload and process any User Content, including patient consent where required by law or institutional policy.</p>
+            <p><strong>6.3 Do Not Upload Unnecessary Identifiers.</strong> You agree not to upload unnecessary personally identifiable information. If imaging data contains embedded identifiers (e.g., in DICOM headers), you are responsible for de-identification unless DIWA explicitly provides automated de-identification.</p>
+            <p><strong>6.4 Prohibited Content.</strong> You must not upload content that is unlawful, violates confidentiality obligations, or exceeds the scope of your authority.</p>
+
+            <h3>7) Results, Model Limitations, and No Guarantee</h3>
+            <p><strong>7.1 Probabilistic Output.</strong> DIWA outputs are statistical estimates and may be incorrect. A percentage result is not a diagnosis.</p>
+            <p><strong>7.2 Limitations.</strong> DIWA performance may vary depending on image quality, scanner type, protocol, patient anatomy, artifacts, and out-of-distribution cases.</p>
+            <p><strong>7.3 No Warranty.</strong> DIWA is provided “as is” and “as available.” We do not warrant uninterrupted availability, accuracy, completeness, or fitness for a particular purpose.</p>
+
+            <h3>8) Required Validation</h3>
+            <p><strong>8.1 Independent Verification.</strong> You agree to validate DIWA outputs using appropriate methods (e.g., review by qualified radiologists, confirmatory imaging, established guidelines).</p>
+            <p><strong>8.2 No Replacement of Standard of Care.</strong> DIWA does not replace standard clinical workflows, medical imaging interpretation, or local clinical protocols.</p>
+
+            <h3>9) Expert Review / Approval</h3>
+            <p><strong>9.1 Review Statement.</strong> DIWA has been reviewed by <strong>[Name, Credentials]</strong> of <strong>[Institution]</strong> on <strong>[Date]</strong> for <strong>[scope]</strong>, applicable to Version <strong>[x.x]</strong>.</p>
+            <p><strong>9.2 Scope Limitation.</strong> Expert review does not imply regulatory approval or guarantee clinical accuracy outside the stated scope.</p>
+
+            <h3>10) Privacy and Data Protection</h3>
+            <p><strong>10.1 Privacy Policy.</strong> Our data practices are described in the DIWA Privacy Policy: <strong>[link or page name]</strong>. By using DIWA, you also agree to that policy.</p>
+            <p><strong>10.2 Security Measures.</strong> We implement reasonable measures to protect data. However, no online system is 100% secure.</p>
+            <p><strong>10.3 Data Retention.</strong> We retain uploaded data and results for <strong>[duration]</strong> for <strong>[purpose]</strong>, unless required to retain longer by law or unless you request deletion (subject to lawful limitations).</p>
+            <p><strong>10.4 Deletion Requests.</strong> To request deletion of your account or uploaded data, contact <strong>[email]</strong>. We may need to verify identity/authority before action.</p>
+
+            <h3>11) Intellectual Property</h3>
+            <p><strong>11.1 Our Materials.</strong> DIWA—including its design, software, models, text, and logos—is owned by DIWA or its licensors and is protected by intellectual property laws.</p>
+            <p><strong>11.2 Limited License.</strong> We grant you a limited, non-exclusive, non-transferable right to use DIWA for its intended purpose, subject to these Terms.</p>
+            <p><strong>11.3 Feedback.</strong> If you provide feedback, you grant us permission to use it to improve DIWA without obligation to you.</p>
+
+            <h3>12) Third-Party Services</h3>
+            <p>DIWA may rely on third-party services (e.g., hosting, analytics, authentication, storage). We are not responsible for third-party services’ availability or acts, and their terms may apply.</p>
+
+            <h3>13) Availability, Changes, and Discontinuation</h3>
+            <p><strong>13.1 Changes.</strong> We may modify, update, or discontinue DIWA at any time.</p>
+            <p><strong>13.2 Updates to Terms.</strong> We may update these Terms. Changes take effect once posted, with an updated “Last Updated” date. Continued use means acceptance.</p>
+
+            <h3>14) Limitation of Liability</h3>
+            <p>To the maximum extent permitted by law, DIWA and its creators will not be liable for indirect, incidental, special, consequential, or punitive damages, or any loss of data, revenue, or goodwill arising from your use of DIWA.</p>
+
+            <h3>15) Indemnity</h3>
+            <p>You agree to defend and indemnify DIWA and its creators against claims arising from your misuse of DIWA, your User Content, or your violation of these Terms or applicable laws.</p>
+
+            <h3>16) Termination</h3>
+            <p>We may suspend or terminate your access if you violate these Terms, create security risks, or use DIWA in a prohibited manner.</p>
+
+            <h3>17) Governing Law and Dispute Resolution</h3>
+            <p><strong>17.1 Governing Law.</strong> These Terms are governed by the laws of <strong>[Philippines]</strong>, without regard to conflict-of-law rules.</p>
+            <p><strong>17.2 Dispute Resolution.</strong> Before filing a formal complaint, you agree to contact us to attempt good-faith resolution.</p>
+
+            <h3>18) Contact Information</h3>
+            <p>
+              <strong>Email:</strong> [your email]<br/>
+              <strong>Organization/School:</strong> DIWA Research Team, Quezon City Science High School (QCSHS)<br/>
+              <strong>Address (optional):</strong> [Quezon City, Philippines]
+            </p>
+          </div>
+        </div>
+
+        <div class="tc-actions">
+          <button class="btn-secondary" type="button" onclick="closeTerms()" data-i18n="btn_close">Close</button>
+          <button class="btn-primary" type="button" onclick="agreeFromTerms()" data-i18n="btn_agree">I Agree</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTRO MODAL -->
+  <div id="intro-modal" role="dialog" aria-modal="true" aria-label="How DIWA works">
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:900;color:var(--navy);font-size:1.3rem;line-height:1.2;" data-i18n="intro_title">How DIWA Works</div>
+          <div style="margin-top:8px;color:rgba(79,98,117,0.92);font-weight:800;line-height:1.65;" data-i18n="intro_body">
+            DIWA provides a probability estimate and short guidance message based on uploaded imaging data.
+            Results must be verified by qualified professionals using standard workflows and confirmatory methods.
+          </div>
+        </div>
+        <button class="btn-ghost" type="button" style="color:var(--navy);background:rgba(230,240,255,0.8);border:1px solid rgba(19,80,122,0.14);" onclick="closeIntro()" data-i18n="btn_close">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WARNING MODAL -->
+  <div id="warning-modal" role="dialog" aria-modal="true" aria-label="Upload warning">
+    <div>
+      <h2 style="margin:0 0 8px;color:var(--navy);font-weight:900;font-size:1.2rem;" data-i18n="warn_title">Before you upload</h2>
+      <p style="margin:0;color:rgba(11,35,64,0.78);font-weight:800;line-height:1.7;" data-i18n="warn_body">
+        Please confirm you are authorized to upload and process the data. Avoid unnecessary personal identifiers.
+        For DICOM, identifiers may be stored in headers—de-identify according to your institution’s policy unless DIWA explicitly provides automated de-identification.
+      </p>
+      <div class="modal-actions">
+        <button class="secondary-btn" type="button" onclick="closeWarning()" data-i18n="btn_close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING MODAL -->
+  <div id="loading-modal" role="dialog" aria-modal="true" aria-label="Loading">
+    <div class="loading-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <div data-i18n="loading_text">Analyzing… Please do not refresh.</div>
+      <div style="opacity:0.9;font-weight:800;font-size:0.95rem;max-width:520px;line-height:1.6;" data-i18n="loading_sub">
+        This demo simulates an AI screening workflow. Integrate your real backend inference endpoint to replace this.
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGOUT MODAL -->
+  <div id="logout-modal" role="dialog" aria-modal="true" aria-label="Confirm logout">
+    <div>
+      <h2 data-i18n="logout_title">Log out</h2>
+      <p data-i18n="logout_body">Are you sure you want to log out?</p>
+      <div class="modal-actions">
+        <button class="secondary-btn" type="button" onclick="closeLogout()" data-i18n="btn_cancel">Cancel</button>
+        <button class="primary-btn" type="button" onclick="doLogout()" data-i18n="nav_logout">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- PDF generation (DIWA report) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    const STORAGE_USER_KEY = "diwa_user";
+    const STORAGE_HISTORY_KEY = "diwa_history";
+    const STORAGE_ACCOUNTS_KEY = "diwa_accounts";
+    const STORAGE_THEME_KEY = "diwa_theme";
+    const STORAGE_LANG_KEY = "diwa_lang";
+
+    // Google Sign-In
+    const CLIENT_ID = "644690659780-02g52g1evd9fhujadb14suo4jv44rive.apps.googleusercontent.com";
+    let googlePendingProfile = null;
+
+    let authMode = "signin";
+    let pendingHistoryItem = null;
+
+    // NEW: store last on-screen detection so language switch can re-render it fully
+    let lastDetectionView = null; // { prob, level, filename, canSave }
+
+    // NEW: keep a copy of the most recent result for PDF export (works even after saving)
+    let lastReportItem = null;
+
+    function $(id){ return document.getElementById(id); }
+
+    // ---- i18n (Captions) ----
+    const I18N = {
+      en: {
+        app_title: "DIWA Aneurysm Detection",
+        app_subtitle: "AI-assisted screening • Student Research Tool (QCSHS)",
+        chip_demo: "Demo Mode",
+        chip_privacy: "Privacy-first Reminder",
+        chip_supervision: "Clinical Supervision Recommended",
+        btn_how: "How it works",
+        btn_terms: "Terms",
+        btn_light: "Light mode",
+        btn_dark: "Dark mode",
+        btn_captions: "Captions",
+        cap_title: "Captions",
+        cap_lang_label: "Language",
+        cap_note: "This changes the UI text language for easier reading.",
+        nav_label: "Navigation",
+        nav_home: "Home",
+        nav_upload: "Upload & Detect",
+        nav_history: "History",
+        nav_about: "About",
+        nav_contact: "Contact Us",
+        nav_logout: "Log out",
+        home_title: "Dashboard",
+        home_sub: "Welcome to DIWA — an AI-assisted screening tool developed by students of Quezon City Science High School (QCSHS).",
+        home_ready: "Ready for analysis",
+        hello: "Hello",
+        reminder: "Reminder:",
+        reminder_text: "DIWA outputs are probabilistic estimates and must be independently verified by qualified professionals using appropriate clinical workflows and confirmatory imaging.",
+        btn_start: "Start a new detection",
+        btn_view_terms: "View Terms & Conditions",
+        detect_title: "Upload & Detect",
+        detect_sub: "Upload an imaging file to generate a probability estimate and a short guidance message.",
+        upload_title: "Upload",
+        preview_placeholder: "Upload preview will appear here (supported: PNG/JPG for demo).\nFor medical formats (DICOM/NIfTI), preview may be unavailable in this offline demo.",
+        choose_file: "Choose file",
+        no_file: "No file selected",
+        selected_prefix: "Selected: ",
+        preview_unavailable_prefix: "Preview unavailable for this format in demo. File selected: ",
+        signed_in_prefix: "Signed in: ",
+        privacy_tip: "Privacy tip:",
+        privacy_text: "Upload only data you are authorized to use. Avoid unnecessary personal identifiers. If your DICOM contains identifiers in headers, de-identify before upload unless your system explicitly supports automated de-identification.",
+        btn_run: "Run AI Screening",
+        btn_before: "Before you upload",
+        btn_save_history: "Save to History",
+        btn_saved: "Saved",
+        btn_pdf: "View PDF Report",
+        clear_steps: "Clear Steps",
+        step1_title: "Select a file",
+        step1_text: "Choose an authorized scan file (de-identified if required by policy).",
+        step2_title: "Run screening",
+        step2_text: "DIWA generates a probability estimate and short guidance text.",
+        step3_title: "Verify properly",
+        step3_text: "A qualified clinician should interpret results with confirmatory methods and standard workflows.",
+        not_emergency: "Not for emergencies.",
+        not_emergency_text: "If you suspect rupture or urgent symptoms, seek immediate medical care.",
+        history_title: "History",
+        history_sub: "Your saved screening results (local demo storage). Results are grouped into date folders. Click a folder or record to view details.",
+        btn_clear_history: "Clear History",
+        about_title: "About DIWA",
+        about_sub: "Deep-learning Integrated Workflow Architecture for Automated Aneurysm Detection (Student Research, QCSHS).",
+        about_body: "DIWA is a student-developed AI-assisted screening tool that provides a probability estimate and short guidance text. It is intended for educational and research use and may be used as decision support under appropriate professional supervision.",
+        key_principles: "Key Principles",
+        kp1_title: "Safety-first",
+        kp1_text: "Not a substitute for clinical judgment; not for emergency use.",
+        kp2_title: "Privacy-aware",
+        kp2_text: "Use authorized and appropriately de-identified data where required.",
+        kp3_title: "Transparency",
+        kp3_text: "Results are probabilistic and depend on image quality and protocol.",
+        contact_title: "Contact Us",
+        contact_sub: "Details to be followed.",
+        contact_body: "Contact details: To be provided by the DIWA Research Team. This section is reserved for official communication channels (e.g., school email, adviser contact, and research coordinators).",
+        planned_info: "Planned information",
+        pi1_title: "Official email",
+        pi1_text: "rs.qcshs.diwa.28@gmail.com",
+        pi2_title: "Adviser / Supervisor",
+        pi2_text: "Mr. Menard Bustonera",
+        pi3_title: "Data/privacy inquiries",
+        pi3_text: "email: complaints@privacy.gov.ph",
+        footer_team: "DIWA Research Team (QCSHS)",
+        auth_title: "Sign in to DIWA",
+        auth_signup_title: "Create a DIWA account",
+        auth_note: "This is a student research interface. Please sign in to access upload, detection, and history.",
+        auth_name: "Name",
+        auth_email: "Email",
+        auth_pass: "Password",
+        auth_agree: "I agree to the",
+        btn_terms_conditions: "Terms & Conditions",
+        auth_required: "(Required to continue)",
+        auth_continue: "Continue",
+        auth_google_btn: "Sign in with Google",
+        auth_google_status: "Not signed in",
+        auth_no_account: "No account yet?",
+        auth_create_one: "Create one",
+        auth_have_account: "Already have an account?",
+        auth_signin_btn: "Sign in",
+        btn_close: "Close",
+        btn_agree: "I Agree",
+        btn_cancel: "Cancel",
+        intro_title: "How DIWA Works",
+        intro_body: "DIWA provides a probability estimate and short guidance message based on uploaded imaging data. Results must be verified by qualified professionals using standard workflows and confirmatory methods.",
+        warn_title: "Before you upload",
+        warn_body: "Please confirm you are authorized to upload and process the data. Avoid unnecessary personal identifiers. For DICOM, identifiers may be stored in headers—de-identify according to your institution’s policy unless DIWA explicitly provides automated de-identification.",
+        loading_text: "Analyzing… Please do not refresh.",
+        loading_sub: "This demo simulates an AI screening workflow. Integrate your real backend inference endpoint to replace this.",
+        logout_title: "Log out",
+        logout_body: "Are you sure you want to log out?",
+        // result labels
+        label_low: "Lower probability estimate",
+        label_mod: "Moderate probability estimate",
+        label_high: "Higher probability estimate",
+        msg_low: "DIWA did not detect strong indicators in this file. Please note this is not a diagnosis. If symptoms persist or clinical suspicion remains, proceed with appropriate evaluation and confirmatory imaging.",
+        msg_mod: "DIWA detected patterns that may be consistent with possible aneurysm. This is a probabilistic estimate and must be reviewed by a qualified clinician. Consider confirmatory imaging and standard clinical workflows.",
+        msg_high:"DIWA detected patterns more strongly consistent with possible aneurysm. This result is not a diagnosis. A qualified clinician should review promptly using appropriate clinical procedures and confirmatory imaging. If the patient has urgent symptoms, treat as an emergency per protocol.",
+        // history common words
+        record_singular: "record",
+        record_plural: "records",
+        folder_note: "Grouped by date",
+        history_empty: "No records yet. Run a screening in <strong>Upload & Detect</strong> to save results.",
+        file_word: "File",
+        date_time_word: "Date/Time",
+        user_word: "User",
+        prob_word: "Prob",
+        edit_filename: "Edit Filename",
+        edit_datetime: "Edit Date & Time",
+        save_changes: "Save changes",
+        delete_record: "Delete record",
+        delete_record_confirm: "Delete this record?",
+        clear_history_confirm: "Clear all history records?",
+        select_file_alert: "Please select a file first.",
+        need_filename_alert: "Filename cannot be empty.",
+        need_dt_alert: "Please enter a valid date & time.",
+        auth_terms_needed: "Please accept the Terms & Conditions to continue.",
+        auth_terms_accepted:"Terms accepted. You can continue.",
+        google_terms_needed:"Signed in with Google. Please accept Terms & Conditions to continue.",
+        google_failed:"Google sign-in failed. Please try again.",
+        signin_failed:"Unable to complete sign-in. Please try again.",
+        email_pass_needed:"Please enter your email and password.",
+        acct_exists:"An account with this email already exists. Please sign in instead.",
+        no_acct:"No account found for this email. Please create an account first.",
+        bad_pass:"Incorrect password for this email. Please try again."
+      },
+      fil: {
+        app_title: "DIWA Aneurysm Detection",
+        app_subtitle: "AI-assisted screening • Student Research Tool (QCSHS)",
+        chip_demo: "Demo Mode",
+        chip_privacy: "Paalaala sa Privacy",
+        chip_supervision: "Inirerekomenda ang Clinical Supervision",
+        btn_how: "Paano gumagana",
+        btn_terms: "Tuntunin",
+        btn_light: "Light mode",
+        btn_dark: "Dark mode",
+        btn_captions: "Captions",
+        cap_title: "Captions",
+        cap_lang_label: "Wika",
+        cap_note: "Binabago nito ang wika ng UI para mas madaling basahin.",
+        nav_label: "Navigation",
+        nav_home: "Home",
+        nav_upload: "Mag-upload at Mag-detect",
+        nav_history: "History",
+        nav_about: "Tungkol",
+        nav_contact: "Makipag-ugnayan",
+        nav_logout: "Mag-log out",
+        home_title: "Dashboard",
+        home_sub: "Maligayang pagdating sa DIWA — isang AI-assisted screening tool na ginawa ng mga estudyante ng Quezon City Science High School (QCSHS).",
+        home_ready: "Handa para sa analysis",
+        hello: "Hello",
+        reminder: "Paalaala:",
+        reminder_text: "Ang DIWA outputs ay probabilistic estimates at kailangang i-verify ng mga kwalipikadong propesyonal gamit ang tamang clinical workflows at confirmatory imaging.",
+        btn_start: "Magsimula ng bagong detection",
+        btn_view_terms: "Tingnan ang Terms & Conditions",
+        detect_title: "Mag-upload at Mag-detect",
+        detect_sub: "Mag-upload ng imaging file para makakuha ng probability estimate at maikling gabay.",
+        upload_title: "Upload",
+        preview_placeholder: "Dito lalabas ang preview (PNG/JPG para sa demo).\nPara sa DICOM/NIfTI, maaaring walang preview sa offline demo.",
+        choose_file: "Pumili ng file",
+        no_file: "Walang napiling file",
+        selected_prefix: "Napili: ",
+        preview_unavailable_prefix: "Walang preview sa demo. Napiling file: ",
+        signed_in_prefix: "Naka-sign in: ",
+        privacy_tip: "Tip sa privacy:",
+        privacy_text: "Mag-upload lang ng data na may pahintulot kang gamitin. Iwasan ang hindi kailangang personal identifiers. Kung may identifiers sa DICOM headers, i-de-identify muna bago i-upload maliban kung may automated de-identification ang system.",
+        btn_run: "Patakbuhin ang AI Screening",
+        btn_before: "Bago mag-upload",
+        btn_save_history: "I-save sa History",
+        btn_saved: "Na-save",
+        btn_pdf: "Tingnan ang PDF Report",
+        clear_steps: "Malilinaw na Hakbang",
+        step1_title: "Pumili ng file",
+        step1_text: "Pumili ng authorized scan file (de-identified kung kailangan).",
+        step2_title: "Patakbuhin",
+        step2_text: "Magbibigay ang DIWA ng probability estimate at maikling gabay.",
+        step3_title: "I-verify nang tama",
+        step3_text: "Dapat suriin ng kwalipikadong clinician gamit ang confirmatory methods at standard workflows.",
+        not_emergency: "Hindi para sa emergency.",
+        not_emergency_text: "Kung may urgent symptoms, magpatingin agad sa pinakamalapit na ospital.",
+        history_title: "History",
+        history_sub: "Mga na-save na results (local demo storage). Naka-folder ayon sa petsa. I-click ang folder o record para makita ang detalye.",
+        btn_clear_history: "I-clear ang History",
+        about_title: "Tungkol sa DIWA",
+        about_sub: "Deep-learning Integrated Workflow Architecture for Automated Aneurysm Detection (Student Research, QCSHS).",
+        about_body: "Ang DIWA ay student-developed AI-assisted screening tool na nagbibigay ng probability estimate at maikling gabay. Para ito sa educational at research use at maaaring gamitin bilang decision support sa ilalim ng tamang professional supervision.",
+        key_principles: "Mahahalagang Prinsipyo",
+        kp1_title: "Unahin ang safety",
+        kp1_text: "Hindi kapalit ng clinical judgment; hindi para sa emergency.",
+        kp2_title: "May pag-iingat sa privacy",
+        kp2_text: "Gumamit ng authorized at de-identified data kung kailangan.",
+        kp3_title: "Transparency",
+        kp3_text: "Probabilistic ang results at nakadepende sa image quality at protocol.",
+        contact_title: "Makipag-ugnayan",
+        contact_sub: "Detalye ay ilalagay pa.",
+        contact_body: "Contact details: Ilalagay ng DIWA Research Team. Para ito sa official communication channels (hal. school email, adviser contact, at research coordinators).",
+        planned_info: "Planong ilagay",
+        pi1_title: "Opisyal na email",
+        pi1_text: "(QCSHS / research group email) — ilalagay pa.",
+        pi2_title: "Adviser / supervisor",
+        pi2_text: "contact routing — ilalagay pa.",
+        pi3_title: "Data/privacy inquiries",
+        pi3_text: "instructions — ilalagay pa.",
+        footer_team: "DIWA Research Team (QCSHS)",
+        auth_title: "Mag-sign in sa DIWA",
+        auth_signup_title: "Gumawa ng DIWA account",
+        auth_note: "Student research interface ito. Mag-sign in para ma-access ang upload, detection, at history.",
+        auth_name: "Pangalan",
+        auth_email: "Email",
+        auth_pass: "Password",
+        auth_agree: "Sumasang-ayon ako sa",
+        btn_terms_conditions: "Terms & Conditions",
+        auth_required: "(Kailangan para magpatuloy)",
+        auth_continue: "Magpatuloy",
+        auth_google_btn: "Mag-sign in gamit ang Google",
+        auth_google_status: "Hindi naka-sign in",
+        auth_no_account: "Wala pang account?",
+        auth_create_one: "Gumawa",
+        auth_have_account: "May account na?",
+        auth_signin_btn: "Mag-sign in",
+        btn_close: "Isara",
+        btn_agree: "Sumasang-ayon ako",
+        btn_cancel: "Kanselahin",
+        intro_title: "Paano gumagana ang DIWA",
+        intro_body: "Nagbibigay ang DIWA ng probability estimate at maikling gabay base sa uploaded imaging data. Dapat i-verify ng mga kwalipikadong propesyonal gamit ang standard workflows at confirmatory methods.",
+        warn_title: "Bago mag-upload",
+        warn_body: "Siguraduhing may pahintulot kang i-upload at i-process ang data. Iwasan ang personal identifiers. Sa DICOM, may identifiers sa headers—i-de-identify ayon sa policy ng institution maliban kung may automated de-identification ang DIWA.",
+        loading_text: "Ina-analyze… Huwag i-refresh.",
+        loading_sub: "Demo lang ito. I-integrate ang tunay na backend inference endpoint para maging real.",
+        logout_title: "Mag-log out",
+        logout_body: "Sigurado ka bang maglo-log out ka?",
+        // result labels
+        label_low: "Mas mababang probability estimate",
+        label_mod: "Katamtamang probability estimate",
+        label_high: "Mas mataas na probability estimate",
+        msg_low: "Walang malakas na indikasyon na nakita sa file na ito. Hindi ito diagnosis. Kung may sintomas o mataas pa rin ang hinala, magpatuloy sa tamang evaluation at confirmatory imaging.",
+        msg_mod: "May nakita ang DIWA na patterns na maaaring tumugma sa posibleng aneurysm. Probabilistic estimate ito at kailangang suriin ng kwalipikadong clinician. Isaalang-alang ang confirmatory imaging at standard workflows.",
+        msg_high:"Mas malakas ang patterns na nakita ng DIWA na maaaring tumugma sa posibleng aneurysm. Hindi ito diagnosis. Dapat ma-review agad ng clinician gamit ang tamang procedures at confirmatory imaging. Kung urgent ang symptoms, sundin ang emergency protocol.",
+        // history common words
+        record_singular: "record",
+        record_plural: "records",
+        folder_note: "Naka-folder ayon sa petsa",
+        history_empty: "Wala pang records. Mag-run ng screening sa <strong>Mag-upload at Mag-detect</strong> para ma-save ang results.",
+        file_word: "File",
+        date_time_word: "Petsa/Oras",
+        user_word: "User",
+        prob_word: "Prob",
+        edit_filename: "I-edit ang Filename",
+        edit_datetime: "I-edit ang Date & Time",
+        save_changes: "I-save ang changes",
+        delete_record: "Burahin ang record",
+        delete_record_confirm: "Burahin ang record na ito?",
+        clear_history_confirm: "I-clear ang lahat ng history records?",
+        select_file_alert: "Pumili muna ng file.",
+        need_filename_alert: "Hindi puwedeng walang filename.",
+        need_dt_alert: "Maglagay ng valid na date & time.",
+        auth_terms_needed: "Tanggapin ang Terms & Conditions para magpatuloy.",
+        auth_terms_accepted:"Tinanggap ang Terms. Maaari nang magpatuloy.",
+        google_terms_needed:"Naka-sign in gamit ang Google. Tanggapin muna ang Terms & Conditions para magpatuloy.",
+        google_failed:"Nag-fail ang Google sign-in. Subukan ulit.",
+        signin_failed:"Hindi natuloy ang sign-in. Subukan ulit.",
+        email_pass_needed:"Ilagay ang email at password.",
+        acct_exists:"May account na gamit ang email na ito. Mag-sign in na lang.",
+        no_acct:"Walang nahanap na account. Gumawa muna ng account.",
+        bad_pass:"Maling password. Subukan ulit."
+      }
+    };
+
+    function getLanguage(){
+      const v = localStorage.getItem(STORAGE_LANG_KEY);
+      return (v === "fil" || v === "en") ? v : "en";
+    }
+
+    function applyI18n(lang){
+      const dict = I18N[lang] || I18N.en;
+      document.querySelectorAll("[data-i18n]").forEach(el=>{
+        const key = el.getAttribute("data-i18n");
+        const val = dict[key];
+        if(typeof val === "string"){
+          if(el.id === "preview-placeholder"){
+            el.innerHTML = escapeHtml(val).replaceAll("\\n","<br/>");
+          }else{
+            el.textContent = val;
+          }
+        }
+      });
+
+      // Update search placeholder
+      const hs = document.getElementById("history-search");
+      if(hs){
+        hs.placeholder = (lang === "fil")
+          ? "Maghanap sa filename o message..."
+          : "Search by filename or message...";
+      }
+
+      syncThemeLabel();
+    }
+
+    function setLanguage(lang){
+      const v = (lang === "fil") ? "fil" : "en";
+      localStorage.setItem(STORAGE_LANG_KEY, v);
+      const sel = document.getElementById("lang-select");
+      if(sel) sel.value = v;
+
+      applyI18n(v);
+      refreshDynamicText();   // ✅ FIX: ensure ALL dynamic parts update too
+      renderHistory();        // re-render history in selected language
+    }
+
+    // ✅ FIX: refresh everything that is NOT purely data-i18n (dynamic strings)
+    function refreshDynamicText(){
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+
+      // user pill
+      setHeaderUserPill();
+
+      // auth mode toggle labels (if modal open and in signup mode etc.)
+      if(authMode === "signup"){
+        $("auth-title").textContent = t.auth_signup_title || $("auth-title").textContent;
+        $("auth-mode-text").textContent = t.auth_have_account || $("auth-mode-text").textContent;
+        $("auth-toggle-btn").textContent = t.auth_signin_btn || $("auth-toggle-btn").textContent;
+      }else{
+        $("auth-title").textContent = t.auth_title || $("auth-title").textContent;
+        $("auth-mode-text").textContent = t.auth_no_account || $("auth-mode-text").textContent;
+        $("auth-toggle-btn").textContent = t.auth_create_one || $("auth-toggle-btn").textContent;
+      }
+
+      // file pill + preview message based on currently selected file
+      const file = $("file-input")?.files?.[0] || null;
+      const pill = $("file-pill");
+      const img = $("preview-img");
+      const ph = $("preview-placeholder");
+      if(pill){
+        if(!file){
+          pill.textContent = t.no_file;
+        }else{
+          pill.textContent = t.selected_prefix + file.name;
+        }
+      }
+      if(file && ph && img){
+        const isImage = /image\/(png|jpeg)/.test(file.type) || /\.(png|jpe?g)$/i.test(file.name);
+        if(!isImage){
+          img.style.display = "none";
+          ph.style.display = "block";
+          ph.textContent = t.preview_unavailable_prefix + file.name;
+        }
+      }
+
+      // result box (if currently showing a result)
+      reRenderResultBox();
+
+      // google status (if we had a pending google profile)
+      const st = document.getElementById("status");
+      if(st){
+        if(googlePendingProfile){
+          st.textContent = t.google_terms_needed;
+        }else{
+          // if user is signed in via google, keep what it already shows (name/email) since it's correct
+          // otherwise reset to translated default if it is still default
+          const u = getUser();
+          if(!u){
+            st.textContent = t.auth_google_status;
+          }
+        }
+      }
+    }
+
+    // ---- Theme ----
+    function getTheme(){
+      const t = localStorage.getItem(STORAGE_THEME_KEY);
+      return (t === "light" || t === "dark") ? t : "dark";
+    }
+
+    function applyTheme(theme){
+      const isLight = theme === "light";
+      document.body.classList.toggle("light", isLight);
+      localStorage.setItem(STORAGE_THEME_KEY, theme);
+      syncThemeLabel();
+    }
+
+    function syncThemeLabel(){
+      const lang = getLanguage();
+      const label = document.getElementById("theme-label");
+      if(!label) return;
+      const isLight = document.body.classList.contains("light");
+      label.textContent = isLight ? (I18N[lang]?.btn_dark || "Dark mode") : (I18N[lang]?.btn_light || "Light mode");
+    }
+
+    function toggleTheme(){
+      const isLight = document.body.classList.contains("light");
+      applyTheme(isLight ? "dark" : "light");
+    }
+
+    // ---- Captions panel ----
+    function toggleCaptionsPanel(){
+      const p = document.getElementById("captions-panel");
+      const b = document.getElementById("captions-btn");
+      if(!p || !b) return;
+      const open = p.style.display === "block";
+      p.style.display = open ? "none" : "block";
+      b.setAttribute("aria-expanded", open ? "false" : "true");
+    }
+
+    function closeCaptionsPanel(){
+      const p = document.getElementById("captions-panel");
+      const b = document.getElementById("captions-btn");
+      if(p) p.style.display = "none";
+      if(b) b.setAttribute("aria-expanded", "false");
+    }
+
+    // ---- Date/time ----
+    function nowManilaString(){
+      const d = new Date();
+      const opts = {
+        weekday:"long", year:"numeric", month:"long", day:"numeric",
+        hour:"2-digit", minute:"2-digit",
+        timeZone: "Asia/Manila"
+      };
+      return d.toLocaleString("en-PH", opts);
+    }
+
+    function formatManilaDateTime(iso){
+      try{
+        const d = new Date(iso);
+        if(isNaN(d.getTime())) return String(iso || "");
+        return d.toLocaleString("en-PH", { timeZone:"Asia/Manila" });
+      }catch{
+        return String(iso || "");
+      }
+    }
+
+    function manilaDateKey(iso){
+      try{
+        const d = new Date(iso);
+        if(isNaN(d.getTime())) return "unknown";
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone:"Asia/Manila",
+          year:"numeric", month:"2-digit", day:"2-digit"
+        }).formatToParts(d);
+        const get = (t)=> parts.find(p=>p.type===t)?.value || "00";
+        return `${get("year")}-${get("month")}-${get("day")}`;
+      }catch{
+        return "unknown";
+      }
+    }
+
+    function manilaDateLabelFromKey(key){
+      if(!key || key === "unknown") return "Unknown date";
+      const [y,m,d] = key.split("-");
+      const dt = new Date(`${y}-${m}-${d}T00:00:00`);
+      if(isNaN(dt.getTime())) return key;
+      return dt.toLocaleDateString("en-PH", { timeZone:"Asia/Manila", year:"numeric", month:"long", day:"numeric", weekday:"long" });
+    }
+
+    function toDatetimeLocalValue(iso){
+      const d = new Date(iso);
+      if(isNaN(d.getTime())) return "";
+      const pad = (n)=> String(n).padStart(2,"0");
+      const yyyy = d.getFullYear();
+      const mm = pad(d.getMonth()+1);
+      const dd = pad(d.getDate());
+      const hh = pad(d.getHours());
+      const mi = pad(d.getMinutes());
+      return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+    }
+
+    // ---- User/history storage ----
+    function setHeaderUserPill(){
+      const u = getUser();
+      const pill = $("user-pill");
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+      if(pill){
+        pill.textContent = (t.signed_in_prefix || "Signed in: ") + (u?.email ? u.email : "—");
+      }
+    }
+
+    function setWelcome(){
+      const u = getUser();
+      $("user-name").textContent = (u?.name && u.name.trim().length) ? u.name.trim() : (u?.email || "User");
+      $("welcome-datetime").textContent = nowManilaString();
+      setHeaderUserPill();
+    }
+
+    function getUser(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_USER_KEY) || "null"); }catch{ return null; }
+    }
+
+    function setUser(user){
+      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(user));
+    }
+
+    function getHistory(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || "[]"); }catch{ return []; }
+    }
+
+    function setHistory(items){
+      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(items));
+    }
+
+    function getAccounts(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || "[]"); }catch{ return []; }
+    }
+
+    function setAccounts(items){
+      localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(items));
+    }
+
+    async function sha256Hex(input){
+      const enc = new TextEncoder().encode(input);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      const arr = Array.from(new Uint8Array(buf));
+      return arr.map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+
+    // ---- Tabs ----
+    function goTab(tabName){
+      document.querySelectorAll(".nav-btn").forEach(btn=>{
+        if(btn.dataset.tab){
+          btn.classList.toggle("active", btn.dataset.tab === tabName);
+        }
+      });
+
+      document.querySelectorAll(".tab-content").forEach(sec=>sec.classList.remove("active"));
+      const el = $("tab-" + tabName);
+      if(el) el.classList.add("active");
+
+      if(tabName === "history") renderHistory();
+      if(tabName === "home") setWelcome();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(btn=>{
+      btn.addEventListener("click", ()=>goTab(btn.dataset.tab));
+    });
+
+    // ---- Auth ----
+    function toggleAuthMode(){
+      authMode = (authMode === "signin") ? "signup" : "signin";
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+
+      $("auth-title").textContent = (authMode === "signin") ? t.auth_title : t.auth_signup_title;
+      $("auth-mode-text").textContent = (authMode === "signin") ? t.auth_no_account : t.auth_have_account;
+      $("auth-toggle-btn").textContent = (authMode === "signin") ? t.auth_create_one : t.auth_signin_btn;
+      $("auth-pass").autocomplete = (authMode === "signin") ? "current-password" : "new-password";
+      $("name-block").style.display = (authMode === "signup") ? "block" : "none";
+      hideAuthStatus();
+    }
+
+    function showAuthStatus(msg, type="info"){
+      const box = $("auth-status");
+      box.textContent = msg;
+      box.classList.remove("error");
+      box.style.display = "block";
+      if(type === "error") box.classList.add("error");
+    }
+
+    function hideAuthStatus(){
+      const box = $("auth-status");
+      box.style.display = "none";
+      box.textContent = "";
+      box.classList.remove("error");
+    }
+
+    function validateEmail(email){
+      const e = String(email || "").trim();
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if(!re.test(e)) return { ok:false, reason:(getLanguage()==="fil" ? "Maglagay ng tamang email format (hal. name@gmail.com)." : "Please enter a valid email format (example: name@gmail.com).") };
+      if(e.length > 254) return { ok:false, reason:(getLanguage()==="fil" ? "Masyadong mahaba ang email." : "Email is too long.") };
+      const parts = e.split("@");
+      if(parts.length !== 2) return { ok:false, reason:(getLanguage()==="fil" ? "Maglagay ng tamang email." : "Please enter a valid email.") };
+      if(parts[0].length > 64) return { ok:false, reason:(getLanguage()==="fil" ? "Masyadong mahaba ang username part ng email." : "Email username part is too long.") };
+      return { ok:true };
+    }
+
+    // ---- Google Sign-In ----
+    function initGoogleSignIn(){
+      if(!window.google || !google.accounts || !google.accounts.id) return;
+
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: handleCredentialResponse
+      });
+
+      const btn = document.getElementById("googleSignInBtn");
+      if(!btn) return;
+
+      const container = document.createElement("div");
+      btn.replaceWith(container);
+
+      google.accounts.id.renderButton(container, {
+        theme: "outline",
+        size: "large",
+        text: "signin_with"
+      });
+    }
+
+    function handleCredentialResponse(response){
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+      try{
+        const idToken = response.credential;
+        const payload = JSON.parse(atob(idToken.split(".")[1]));
+        const email = payload.email;
+        const name = payload.name || (email ? email.split("@")[0] : "User");
+
+        const agreed = document.getElementById("agree-terms")?.checked;
+        if(!agreed){
+          googlePendingProfile = { email, name, idToken };
+          const s = document.getElementById("status");
+          if(s) s.textContent = t.google_terms_needed;
+          openTerms();
+          showAuthStatus(t.auth_terms_needed, "error");
+          return;
+        }
+
+        completeGoogleSignIn({ email, name, idToken });
+      }catch(err){
+        const s = document.getElementById("status");
+        if(s) s.textContent = t.google_failed;
+        showAuthStatus(t.google_failed, "error");
+      }
+    }
+
+    function completeGoogleSignIn(profile){
+      const { email, name, idToken } = profile;
+
+      setUser({
+        email: String(email || "").toLowerCase(),
+        name: String(name || "User"),
+        mode: "google",
+        signedInAt: new Date().toISOString()
+      });
+
+      localStorage.setItem("google_id_token", idToken);
+
+      const statusEl = document.getElementById("status");
+      if(statusEl){
+        statusEl.textContent = (getLanguage()==="fil")
+          ? `Naka-sign in bilang: ${name} (${email})`
+          : `Signed in as: ${name} (${email})`;
+      }
+
+      $("auth-modal").style.display = "none";
+      setWelcome();
+      renderHistory();
+      goTab("home");
+    }
+
+    // LOGIN/SIGNUP
+    $("auth-form").addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      hideAuthStatus();
+
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+
+      const emailRaw = $("auth-email").value.trim();
+      const pass = $("auth-pass").value;
+      const name = $("auth-name").value.trim();
+      const agreed = $("agree-terms").checked;
+
+      if(!agreed){
+        openTerms();
+        showAuthStatus(t.auth_terms_needed, "error");
+        return;
+      }
+
+      if(!emailRaw || !pass){
+        showAuthStatus(t.email_pass_needed, "error");
+        return;
+      }
+
+      const verdict = validateEmail(emailRaw);
+      if(!verdict.ok){
+        showAuthStatus(verdict.reason, "error");
+        return;
+      }
+
+      const submitBtn = $("auth-submit");
+      submitBtn.disabled = true;
+      submitBtn.textContent = (authMode === "signup")
+        ? ((lang==="fil") ? "Ginagawa ang account…" : "Creating account…")
+        : ((lang==="fil") ? "Nag-sign in…" : "Signing in…");
+
+      try{
+        const accounts = getAccounts();
+        const emailLower = emailRaw.toLowerCase();
+        const passHash = await sha256Hex(pass);
+
+        if(authMode === "signup"){
+          const exists = accounts.some(a => (a.email || "").toLowerCase() === emailLower);
+          if(exists){
+            submitBtn.disabled = false;
+            submitBtn.textContent = t.auth_continue;
+            showAuthStatus(t.acct_exists, "error");
+            return;
+          }
+
+          const displayName = (name && name.trim().length) ? name.trim() : emailRaw.split("@")[0];
+
+          accounts.unshift({
+            id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+            email: emailLower,
+            name: displayName,
+            passHash,
+            createdAt: new Date().toISOString()
+          });
+          setAccounts(accounts);
+
+          setUser({ email: emailLower, name: displayName, mode: "signup", signedInAt: new Date().toISOString() });
+        }else{
+          const acct = accounts.find(a => (a.email || "").toLowerCase() === emailLower);
+          if(!acct){
+            submitBtn.disabled = false;
+            submitBtn.textContent = t.auth_continue;
+            showAuthStatus(t.no_acct, "error");
+            return;
+          }
+
+          if(String(acct.passHash || "") !== String(passHash)){
+            submitBtn.disabled = false;
+            submitBtn.textContent = t.auth_continue;
+            showAuthStatus(t.bad_pass, "error");
+            return;
+          }
+
+          setUser({ email: emailLower, name: acct.name || emailRaw.split("@")[0], mode: "signin", signedInAt: new Date().toISOString() });
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = t.auth_continue;
+
+        $("auth-modal").style.display = "none";
+        setWelcome();
+        renderHistory();
+        goTab("home");
+      }catch(err){
+        submitBtn.disabled = false;
+        submitBtn.textContent = t.auth_continue;
+        showAuthStatus(t.signin_failed, "error");
+        return;
+      }
+    });
+
+    function doLogout(){
+      localStorage.removeItem(STORAGE_USER_KEY);
+      closeLogout();
+      $("auth-modal").style.display = "flex";
+      $("auth-email").value = "";
+      $("auth-pass").value = "";
+      $("auth-name").value = "";
+      $("agree-terms").checked = false;
+      googlePendingProfile = null;
+      const st = document.getElementById("status");
+      if(st) st.textContent = (I18N[getLanguage()] || I18N.en).auth_google_status;
+      hideAuthStatus();
+      refreshDynamicText();
+    }
+
+    // FILE PREVIEW
+    $("file-input").addEventListener("change", (e)=>{
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+
+      const file = e.target.files?.[0];
+      const pill = $("file-pill");
+      const img = $("preview-img");
+      const ph = $("preview-placeholder");
+
+      if(!file){
+        pill.textContent = t.no_file;
+        img.style.display = "none";
+        ph.style.display = "block";
+        applyI18n(lang);
+        return;
+      }
+
+      pill.textContent = t.selected_prefix + file.name;
+
+      const isImage = /image\/(png|jpeg)/.test(file.type) || /\.(png|jpe?g)$/i.test(file.name);
+      if(isImage){
+        const url = URL.createObjectURL(file);
+        img.src = url;
+        img.style.display = "block";
+        ph.style.display = "none";
+      }else{
+        img.style.display = "none";
+        ph.style.display = "block";
+        ph.textContent = t.preview_unavailable_prefix + file.name;
+      }
+    });
+
+    function openLoading(){ $("loading-modal").style.display = "flex"; }
+    function closeLoading(){ $("loading-modal").style.display = "none"; }
+
+    async function fileToDataURL(file){
+      return new Promise((resolve, reject)=>{
+        const r = new FileReader();
+        r.onload = ()=> resolve(String(r.result || ""));
+        r.onerror = ()=> reject(r.error || new Error("read_failed"));
+        r.readAsDataURL(file);
+      });
+    }
+
+    function computeResultText(prob, lang){
+      const t = I18N[lang] || I18N.en;
+      let level = "ok";
+      let label = t.label_low;
+      let msg = t.msg_low;
+
+      if(prob >= 40 && prob < 70){
+        level = "warn";
+        label = t.label_mod;
+        msg = t.msg_mod;
+      }
+      if(prob >= 70){
+        level = "danger";
+        label = t.label_high;
+        msg = t.msg_high;
+      }
+      return { level, label, msg };
+    }
+
+    function reRenderResultBox(){
+      const box = $("result-box");
+      if(!box || box.style.display !== "block") return;
+
+      if(!lastDetectionView) return;
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+
+      const { prob, filename } = lastDetectionView;
+      const r = computeResultText(prob, lang);
+
+      // keep pendingHistoryItem consistent with current language (so save uses the same language)
+      if(pendingHistoryItem){
+        pendingHistoryItem.level = r.level;
+        pendingHistoryItem.label = r.label;
+        pendingHistoryItem.message = r.msg;
+      }
+
+      const saveBtnText = pendingHistoryItem ? t.btn_save_history : t.btn_saved;
+      const saveBtnDisabled = pendingHistoryItem ? "" : "disabled";
+
+      box.innerHTML = `
+        <div class="result-header">
+          <div>
+            <p class="result-prob">${prob}%</p>
+            <div class="badge ${r.level}">${escapeHtml(r.label)}</div>
+          </div>
+          <div class="pill" style="background:rgba(255,255,255,0.9);border:1px solid rgba(11,35,64,0.12);">
+            ${escapeHtml(t.file_word)}: ${escapeHtml(filename)}
+          </div>
+        </div>
+        <div class="result-msg">${escapeHtml(r.msg)}</div>
+
+        <div class="actions-row" style="margin-top:12px;">
+  <button id="save-history-btn" class="primary-btn" type="button" onclick="savePendingToHistory()" ${saveBtnDisabled}>
+    ${escapeHtml(saveBtnText)}
+  </button>
+
+  <button class="secondary-btn pdf-btn" type="button" onclick="openLatestPdfReport()">
+    ${escapeHtml(t.btn_pdf || "View PDF Report")}
+  </button>
+</div>
+      `;
+    }
+
+    function runDetection(){
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+
+      const user = getUser();
+      if(!user){
+        $("auth-modal").style.display = "flex";
+        return;
+      }
+
+      const file = $("file-input").files?.[0];
+      if(!file){
+        alert(t.select_file_alert);
+        return;
+      }
+
+      pendingHistoryItem = null;
+      lastDetectionView = null;
+      openLoading();
+
+      setTimeout(async ()=>{
+        const p = Math.random();
+        const prob = Math.round(p * 1000) / 10;
+
+        const r = computeResultText(prob, lang);
+
+        let fileDataUrl = "";
+        try{ fileDataUrl = await fileToDataURL(file); }catch{ fileDataUrl = ""; }
+
+        const nowISO = new Date().toISOString();
+        const folderKey = manilaDateKey(nowISO);
+
+        pendingHistoryItem = {
+          id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+          time: nowISO,
+          folderKey,
+          filename: file.name,
+          filetype: file.type || "unknown",
+          userEmail: String(user?.email || "").toLowerCase(),
+          probability: prob,
+          level: r.level,
+          label: r.label,
+          message: r.msg,
+          fileDataUrl
+        };
+
+// ✅ keep a copy for PDF export (even if user saves to history later)
+try{
+  lastReportItem = JSON.parse(JSON.stringify(pendingHistoryItem));
+}catch{
+  lastReportItem = pendingHistoryItem;
+}
+
+        // store view state so language switching can fully re-render
+        lastDetectionView = { prob, level: r.level, filename: file.name, canSave: true };
+
+        const resultBox = $("result-box");
+        resultBox.style.display = "block";
+        reRenderResultBox(); // ✅ render via the language-aware renderer
+
+        closeLoading();
+      }, 1200);
+    }
+
+    function savePendingToHistory(){
+      if(!pendingHistoryItem) return;
+      const items = getHistory();
+      items.unshift(pendingHistoryItem);
+      setHistory(items);
+      lastReportItem = items[0]; // newest saved item
+      pendingHistoryItem = null;
+
+      // mark view as saved so re-render keeps it consistent
+      if(lastDetectionView) lastDetectionView.canSave = false;
+
+      renderHistory();
+      reRenderResultBox(); // ✅ updates the button text to "Saved/Na-save" in current language
+    }
+
+    function toggleHistoryItem(id){
+      const el = document.querySelector(`.history-item[data-id="${cssEscape(id)}"]`);
+      if(!el) return;
+      el.classList.toggle("open");
+    }
+
+    function toggleFolder(key){
+      const el = document.querySelector(`.folder[data-folder="${cssEscape(key)}"]`);
+      if(!el) return;
+      el.classList.toggle("open");
+    }
+
+    function saveHistoryEdits(id){
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+
+      const nameInput = document.getElementById(`hist-fn-${id}`);
+      const timeInput = document.getElementById(`hist-dt-${id}`);
+      if(!nameInput || !timeInput) return;
+
+      const newFilename = String(nameInput.value || "").trim();
+      const newDTLocal = String(timeInput.value || "").trim();
+
+      if(!newFilename){
+        alert(t.need_filename_alert);
+        return;
+      }
+      if(!newDTLocal){
+        alert(t.need_dt_alert);
+        return;
+      }
+
+      const newISO = new Date(newDTLocal).toISOString();
+
+      const items = getHistory();
+      const idx = items.findIndex(it => String(it.id) === String(id));
+      if(idx === -1) return;
+
+      items[idx].filename = newFilename;
+      items[idx].time = newISO;
+      items[idx].folderKey = manilaDateKey(newISO);
+
+      setHistory(items);
+      renderHistory();
+    }
+
+    function deleteHistoryItem(id){
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+      if(!confirm(t.delete_record_confirm)) return;
+      const items = getHistory().filter(it => String(it.id) !== String(id));
+      setHistory(items);
+      renderHistory();
+    }
+
+    // Render history grouped into folders (by date)
+    function renderHistory(){
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+
+      const list = $("history-list");
+      const q = ($("history-search")?.value || "").trim().toLowerCase();
+      const items = getHistory();
+
+      const filtered = items.filter(it=>{
+        if(!q) return true;
+        return (it.filename || "").toLowerCase().includes(q) ||
+               (it.message || "").toLowerCase().includes(q) ||
+               (it.userEmail || "").toLowerCase().includes(q);
+      });
+
+      $("history-count").textContent =
+        `${filtered.length} ` + (filtered.length === 1 ? t.record_singular : t.record_plural);
+
+      if(filtered.length === 0){
+        list.innerHTML = `
+          <div class="history-item">
+            <div style="color:rgba(11,35,64,0.86);font-weight:900;line-height:1.7;">
+              ${t.history_empty}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const groups = {};
+      for(const it of filtered){
+        const k = String(it.folderKey || manilaDateKey(it.time) || "unknown");
+        if(!groups[k]) groups[k] = [];
+        groups[k].push(it);
+      }
+
+      const folderKeys = Object.keys(groups).sort((a,b)=> (a < b ? 1 : -1));
+
+      list.innerHTML = folderKeys.map(folderKey=>{
+        const folderItems = groups[folderKey] || [];
+        const label = manilaDateLabelFromKey(folderKey);
+        const count = folderItems.length;
+
+        const folderBody = folderItems.map(it=>{
+          const id = String(it.id || "");
+          const when = formatManilaDateTime(it.time);
+          const dtLocal = toDatetimeLocalValue(it.time);
+
+          const imgBlock = it.fileDataUrl ? `
+            <div style="margin:12px 0 0;">
+              <img src="${it.fileDataUrl}" alt="Saved upload"
+                style="max-width:100%;border-radius:12px;border:1px solid rgba(11,35,64,0.12);" />
+            </div>
+          ` : "";
+
+          return `
+            <div class="history-item" data-id="${escapeHtml(id)}" style="margin-bottom:12px;">
+              <button class="history-summary" type="button" onclick="toggleHistoryItem('${escapeJs(id)}')">
+                <div class="history-summary-left">
+                  <p class="history-file">${escapeHtml(it.filename || "—")}</p>
+                  <p class="history-meta">${escapeHtml(when)}</p>
+                </div>
+
+                <div class="history-summary-right">
+                  <span class="badge ${escapeHtml(it.level || "ok")}">${escapeHtml(it.label || "")}</span>
+                  <span class="pill">${escapeHtml(t.prob_word)}: <strong>${escapeHtml(String(it.probability))}%</strong></span>
+                  <span class="chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </div>
+              </button>
+
+              <div class="history-details">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                  <span class="pill">${escapeHtml(t.file_word)}: <strong>${escapeHtml(it.filename || "")}</strong></span>
+                  <span class="pill">${escapeHtml(t.date_time_word)}: <strong>${escapeHtml(when)}</strong></span>
+                  <span class="pill">${escapeHtml(t.user_word)}: <strong>${escapeHtml(it.userEmail || "—")}</strong></span>
+                </div>
+
+                ${imgBlock}
+
+                <div style="margin-top:12px;">
+                  <strong>${escapeHtml(lang==="fil" ? "Mensaheng resulta" : "Result message")}:</strong>
+                  <div style="margin-top:6px;">${escapeHtml(it.message || "")}</div>
+                </div>
+
+                <div class="edit-grid" style="margin-top:14px;">
+                  <label for="hist-fn-${escapeHtml(id)}">${escapeHtml(t.edit_filename)}</label>
+                  <input id="hist-fn-${escapeHtml(id)}" type="text" value="${escapeHtml(it.filename || "")}" />
+
+                  <label for="hist-dt-${escapeHtml(id)}">${escapeHtml(t.edit_datetime)}</label>
+                  <input id="hist-dt-${escapeHtml(id)}" type="datetime-local" value="${escapeHtml(dtLocal)}" />
+                </div>
+
+                <div class="actions-row" style="margin-top:12px;">
+                  <button class="primary-btn" type="button" onclick="saveHistoryEdits('${escapeJs(id)}')">${escapeHtml(t.save_changes)}</button>
+<button class="secondary-btn pdf-btn" type="button" onclick="openPdfReportForHistory('${escapeJs(id)}')">
+  ${escapeHtml(t.btn_pdf || "View PDF Report")}
+</button>
+                  <button class="secondary-btn" type="button" onclick="deleteHistoryItem('${escapeJs(id)}')">${escapeHtml(t.delete_record)}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="folder ${folderKeys[0]===folderKey ? "open" : ""}" data-folder="${escapeHtml(folderKey)}">
+            <button class="folder-summary" type="button" onclick="toggleFolder('${escapeJs(folderKey)}')">
+              <div class="folder-left">
+                <p class="folder-title">📁 ${escapeHtml(label)}</p>
+                <p class="folder-sub">${count} ${(count===1?t.record_singular:t.record_plural)} • ${escapeHtml(t.folder_note)}</p>
+              </div>
+              <div class="folder-right">
+                <span class="pill">Folder: <strong>${escapeHtml(folderKey)}</strong></span>
+                <span class="chev" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+            </button>
+            <div class="folder-body">
+              ${folderBody}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function clearHistory(){
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+      if(!confirm(t.clear_history_confirm)) return;
+      setHistory([]);
+      renderHistory();
+    }
+
+    function openTerms(){
+      $("terms-modal").style.display = "flex";
+      const sc = $("tc-scroll");
+      if(sc) sc.scrollTo({ top: 0, behavior: "smooth" });
+      closeCaptionsPanel();
+    }
+    function closeTerms(){ $("terms-modal").style.display = "none"; }
+
+    function agreeFromTerms(){
+      const lang = getLanguage();
+      const t = I18N[lang] || I18N.en;
+
+      const cb = $("agree-terms");
+      if(cb) cb.checked = true;
+      closeTerms();
+      showAuthStatus(t.auth_terms_accepted, "info");
+
+      if(googlePendingProfile){
+        completeGoogleSignIn(googlePendingProfile);
+        googlePendingProfile = null;
+      }
+    }
+
+    function openIntro(){ $("intro-modal").style.display = "flex"; closeCaptionsPanel(); }
+    function closeIntro(){ $("intro-modal").style.display = "none"; }
+
+    function openWarning(){ $("warning-modal").style.display = "flex"; closeCaptionsPanel(); }
+    function closeWarning(){ $("warning-modal").style.display = "none"; }
+
+    function openLogout(){ $("logout-modal").style.display = "flex"; closeCaptionsPanel(); }
+    function closeLogout(){ $("logout-modal").style.display = "none"; }
+
+    // Close panels/modals on outside click
+    document.addEventListener("click", (e)=>{
+      const panel = document.getElementById("captions-panel");
+      const btn = document.getElementById("captions-btn");
+      if(panel && panel.style.display === "block"){
+        const inside = panel.contains(e.target) || (btn && btn.contains(e.target));
+        if(!inside) closeCaptionsPanel();
+      }
+
+      ["terms-modal","intro-modal","warning-modal","logout-modal"].forEach(id=>{
+        const m = $(id);
+        if(m && m.style.display === "flex" && e.target === m){
+          m.style.display = "none";
+        }
+      });
+    });
+
+    document.addEventListener("keydown", (e)=>{
+      if(e.key !== "Escape") return;
+      closeCaptionsPanel();
+      ["terms-modal","intro-modal","warning-modal","logout-modal"].forEach(id=>{
+        const m = $(id);
+        if(m && m.style.display === "flex") m.style.display = "none";
+      });
+    });
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function escapeJs(str){
+      return String(str)
+        .replaceAll("\\","\\\\")
+        .replaceAll("'","\\'")
+        .replaceAll('"','\\"')
+        .replaceAll("\n","\\n")
+        .replaceAll("\r","\\r");
+    }
+
+    function cssEscape(s){
+      return String(s).replace(/["\\]/g, "\\$&");
+    }
+// -----------------------------
+// PDF REPORT (jsPDF) - DIWA style
+// -----------------------------
+const REPORT_POS_THRESHOLD = 50; // decision rule (change if you want)
+
+function openLatestPdfReport(){
+  const lang = getLanguage();
+  const t = I18N[lang] || I18N.en;
+
+  const item = lastReportItem || pendingHistoryItem;
+  if(!item){
+    alert(lang === "fil" ? "Wala pang resulta para i-export." : "No result available to export yet.");
+    return;
+  }
+
+  try{
+    const doc = buildDiwaPdfReport(item, lang);
+
+    // Open as a PDF file (new tab). User can download from the viewer.
+    const blobUrl = doc.output("bloburl");
+    window.open(blobUrl, "_blank");
+  }catch(err){
+    console.error(err);
+    alert(lang === "fil"
+      ? "Hindi nag-load ang PDF library. Siguraduhing may internet ang page para sa jsPDF scripts."
+      : "PDF library not loaded. Make sure the page can access the jsPDF scripts (internet needed for CDN)."
+    );
+  }
+}
+
+function openPdfReportForHistory(id){
+  const items = getHistory();
+  const it = items.find(x => String(x.id) === String(id));
+  if(!it){
+    alert(getLanguage()==="fil" ? "Hindi makita ang record." : "Record not found.");
+    return;
+  }
+  lastReportItem = it;
+  openLatestPdfReport();
+}
+
+function buildDiwaPdfReport(item, lang){
+  const t = I18N[lang] || I18N.en;
+
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    throw new Error("jsPDF missing");
+  }
+  const { jsPDF } = window.jspdf;
+
+  const doc = new jsPDF({ unit:"mm", format:"a4" });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const M = 14;
+
+  // DIWA palette (match your CSS)
+  const NAVY = [11,35,64];
+  const MID  = [19,80,122];
+  const ACC  = [74,168,255];
+  const LBLU = [230,240,255];
+
+  const user = getUser();
+  const displayName = (user?.name && user.name.trim().length) ? user.name.trim() : (user?.email || "User");
+  const email = String(item.userEmail || user?.email || "—");
+  const filename = String(item.filename || "—");
+  const filetype = String(item.filetype || "—");
+
+  const prob = Number(item.probability || 0);
+  const decision = (prob >= REPORT_POS_THRESHOLD) ? "POSITIVE" : "NEGATIVE";
+  const confidence = Math.round(confidenceFromEntropy(prob) * 10) / 10; // one decimal
+
+  // friendly label from your existing logic
+  const r = computeResultText(prob, lang);
+
+  // Report ID (stable-ish)
+  const reportId = makeReportId(item);
+
+  // HEADER BAR
+  doc.setFillColor(...NAVY);
+  doc.rect(0, 0, W, 22, "F");
+  doc.setFillColor(...ACC);
+  doc.rect(0, 22, W, 2, "F");
+
+  doc.setTextColor(255,255,255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text("DIWA", M, 14);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10.5);
+  doc.text("AI Screening Detection Report", M + 22, 14);
+
+  // QR (top-right)
+  try{
+    if(window.QRCode){
+      const qrText = `DIWA|${reportId}|${item.time || ""}|${filename}|${prob}`;
+      const qrDataUrl = makeQrDataUrl(qrText, 90);
+      if(qrDataUrl){
+        doc.addImage(qrDataUrl, "PNG", W - M - 16, 5, 16, 16);
+      }
+    }
+  }catch{}
+
+  // META (under header)
+  doc.setTextColor(...NAVY);
+  doc.setFontSize(9);
+  const genWhen = formatManilaDateTime(new Date().toISOString());
+  doc.text(`Report ID: ${reportId}`, W - M, 32, { align:"right" });
+  doc.text(`Generated: ${genWhen}`, W - M, 37, { align:"right" });
+
+  // TITLE
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.text("DETECTION REPORT", W/2, 45, { align:"center" });
+
+  // NOTICE BOX (professional + safe)
+  doc.setFillColor(...LBLU);
+  doc.roundedRect(M, 50, W - 2*M, 16, 3, 3, "F");
+  doc.setDrawColor(19,80,122);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(M, 50, W - 2*M, 16, 3, 3, "S");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.setTextColor(...MID);
+  doc.text("NOTICE:", M + 4, 56);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9.5);
+  doc.setTextColor(...NAVY);
+  const notice = "This is an AI-assisted screening output for educational/research use. It is NOT a medical diagnosis. A qualified clinician must review results using confirmatory imaging and standard clinical workflows.";
+  doc.text(doc.splitTextToSize(notice, W - 2*M - 12), M + 4, 60);
+
+  // TABLE: SUBJECT / STUDY INFO
+  const subjectRows = [
+    ["Subject / User", displayName],
+    ["Email", email],
+    ["Upload File", filename],
+    ["File Type", filetype],
+    ["Result Time", formatManilaDateTime(item.time || new Date().toISOString())]
+  ];
+
+  doc.autoTable({
+    startY: 70,
+    margin: { left: M, right: M },
+    head: [["Patient / Study Information", ""]],
+    body: subjectRows,
+    theme: "grid",
+    styles: { font:"helvetica", fontSize: 9.5, textColor: NAVY, cellPadding: 2.2 },
+    headStyles: { fillColor: NAVY, textColor: [255,255,255], fontStyle:"bold" },
+    columnStyles: {
+      0: { cellWidth: 52, fontStyle:"bold", fillColor: [245,248,255] },
+      1: { cellWidth: "auto" }
+    }
+  });
+
+  let y = doc.lastAutoTable.finalY + 8;
+
+  // RESULTS BOX (blue hint)
+  doc.setFillColor(245, 248, 255);
+  doc.roundedRect(M, y, W - 2*M, 30, 3, 3, "F");
+  doc.setDrawColor(74,168,255);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(M, y, W - 2*M, 30, 3, 3, "S");
+
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(11);
+  doc.setTextColor(...MID);
+  doc.text("AI Screening Results", M + 4, y + 7);
+
+  doc.setTextColor(...NAVY);
+  doc.setFontSize(9.5);
+  doc.setFont("helvetica","bold");
+  doc.text("Aneurysm likelihood:", M + 4, y + 14);
+  doc.setFont("helvetica","normal");
+  doc.text(`${prob}%`, M + 52, y + 14);
+
+  doc.setFont("helvetica","bold");
+  doc.text("Confidence (uncertainty-based):", M + 4, y + 20);
+  doc.setFont("helvetica","normal");
+  doc.text(`${confidence}%`, M + 72, y + 20);
+
+  doc.setFont("helvetica","bold");
+  doc.text("Decision:", M + 4, y + 26);
+  doc.setFont("helvetica","normal");
+  doc.text(`${decision}`, M + 52, y + 26);
+
+  // right-side badge text
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(10);
+  doc.setTextColor(...NAVY);
+  doc.text(String(r.label || ""), W - M, y + 16, { align:"right" });
+
+  y = y + 38;
+
+  // GUIDANCE / IMPRESSION
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(11);
+  doc.setTextColor(...MID);
+  doc.text("Guidance / Impression", M, y);
+
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(9.5);
+  doc.setTextColor(...NAVY);
+  const guidance = String(item.message || r.msg || "");
+  doc.text(doc.splitTextToSize(guidance, W - 2*M), M, y + 6);
+
+  y = y + 28;
+
+  // IMAGE PREVIEW (if uploaded was PNG/JPG demo)
+  if(String(item.fileDataUrl || "").startsWith("data:image/")){
+    const maxW = (W - 2*M);
+    const imgW = maxW;
+    const imgH = 55;
+
+    // If we're too close to bottom, move to new page
+    if(y + imgH + 20 > H){
+      doc.addPage();
+      y = 20;
+    }
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(11);
+    doc.setTextColor(...MID);
+    doc.text("Imaging Preview (demo image formats only)", M, y);
+
+    const fmt = String(item.fileDataUrl).includes("png") ? "PNG" : "JPEG";
+    doc.addImage(item.fileDataUrl, fmt, M, y + 4, imgW, imgH);
+
+    y = y + imgH + 12;
+  }
+
+  // FOOTER
+  doc.setDrawColor(11,35,64);
+  doc.setLineWidth(0.2);
+  doc.line(M, H - 16, W - M, H - 16);
+
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(60,80,100);
+  doc.text("CONFIDENTIAL • DIWA Student Research Tool • Not a medical diagnosis", W/2, H - 10, { align:"center" });
+
+  doc.setTextColor(90,110,130);
+  doc.text("Page 1 of 1", W - M, H - 10, { align:"right" });
+
+  return doc;
+}
+
+function makeReportId(item){
+  const base = String(item?.id || "") + "|" + String(item?.time || "");
+  let hash = 0;
+  for(let i=0;i<base.length;i++){
+    hash = ((hash<<5) - hash) + base.charCodeAt(i);
+    hash |= 0;
+  }
+  const h = Math.abs(hash).toString(16).toUpperCase().padStart(6,"0").slice(0,6);
+  const date = new Date(item?.time || Date.now());
+  const stamp = [
+    date.getFullYear(),
+    String(date.getMonth()+1).padStart(2,"0"),
+    String(date.getDate()).padStart(2,"0")
+  ].join("");
+  return `DIWA-${stamp}-${h}`;
+}
+
+// Confidence: uses entropy of probability (highest at 0%/100%, lowest near 50%)
+function confidenceFromEntropy(probPercent){
+  const p = Math.min(0.999, Math.max(0.001, Number(probPercent)/100));
+  const ent = - (p*Math.log2(p) + (1-p)*Math.log2(1-p)); // 0..1
+  const conf = (1 - ent) * 100; // 0..100
+  // keep it looking sane for a report
+  return Math.min(99.0, Math.max(25.0, conf));
+}
+
+// QR helper (returns a PNG data URL)
+function makeQrDataUrl(text, size=90){
+  const tmp = document.createElement("div");
+  tmp.style.position = "fixed";
+  tmp.style.left = "-9999px";
+  tmp.style.top = "-9999px";
+  document.body.appendChild(tmp);
+
+  tmp.innerHTML = "";
+  // qrcodejs creates either canvas or img depending on browser
+  new QRCode(tmp, {
+    text,
+    width: size,
+    height: size,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+
+  let dataUrl = "";
+  const img = tmp.querySelector("img");
+  const canvas = tmp.querySelector("canvas");
+  if(img && img.src) dataUrl = img.src;
+  else if(canvas && canvas.toDataURL) dataUrl = canvas.toDataURL("image/png");
+
+  document.body.removeChild(tmp);
+  return dataUrl;
+}
+
+
+    (function init(){
+      $("year").textContent = String(new Date().getFullYear());
+      $("name-block").style.display = "none";
+
+      applyTheme(getTheme());
+      const lang = getLanguage();
+      const sel = document.getElementById("lang-select");
+      if(sel) sel.value = lang;
+      applyI18n(lang);
+
+      const u = getUser();
+      if(u?.email){
+        $("auth-modal").style.display = "none";
+      }else{
+        $("auth-modal").style.display = "flex";
+      }
+
+      setWelcome();
+      renderHistory();
+      refreshDynamicText(); // ✅ FIX: ensures initial dynamic text matches saved language
+
+      setInterval(()=>{ if(document.getElementById("tab-home").classList.contains("active")) setWelcome(); }, 60000);
+
+      window.addEventListener("load", initGoogleSignIn);
+    })();
+  </script>
+</body>
+</html>
